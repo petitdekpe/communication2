@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category ? category ~ 's' : 'Actualités' }}{% endblock %}
+{% block meta_description %}Toute l'actualité du ministère, les communiqués de presse, et les annonces officielles.{% endblock %}
+
+{% block body %}
+    <div class="container-site pt-32 pb-16 md:pt-36">
+        {{ include('partials/_page_header.html.twig', {
+            breadcrumb: category ? [{label: 'Actualités', url: path('app_news')}, {label: category}] : [{label: 'Actualités'}],
+            title: 'Actualités',
+            intro: "Toute l'actualité du ministère, les communiqués de presse, et les annonces officielles.",
+        }) }}
+
+        {% set pill = 'rounded-sm px-4 py-2 text-11 font-bold uppercase tracking-wider transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary' %}
+        <div class="mb-10 flex flex-wrap gap-2" role="list" aria-label="Filtrer par catégorie">
+            <a href="{{ path('app_news') }}" role="listitem" class="{{ pill }} {{ category is null ? 'bg-primary text-on-primary' : 'border border-line bg-surface text-ink hover:border-primary' }}">Toutes</a>
+            {% for cat in constant('App\\Entity\\Article::CATEGORIES') %}
+                <a href="{{ path('app_news', {categorie: cat}) }}" role="listitem" class="{{ pill }} {{ category == cat ? 'bg-primary text-on-primary' : 'border border-line bg-surface text-ink hover:border-primary' }}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {% for article in articles %}
+                {{ include('partials/_news_card.html.twig', {article: article, delay: (loop.index0 % 3) * 0.1}) }}
+            {% else %}
+                <p class="py-20 text-center text-muted md:col-span-2 lg:col-span-3">Aucune actualité dans cette catégorie pour le moment.</p>
+            {% endfor %}
+        </div>
+
+        {{ include('partials/_pagination.html.twig', {pagination: articles, route: 'app_news'}) }}
+    </div>
+{% endblock %}

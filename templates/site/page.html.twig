@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block meta_description %}{{ page.metaDescription ?: page.intro|default(page.title)|u.truncate(155, '…') }}{% endblock %}
+
+{% block body %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_page_header.html.twig', {
+            breadcrumb: [{label: page.title}],
+            title: page.title,
+            kicker: page.kicker,
+            intro: page.intro,
+        }) }}
+        <div class="prose-site" data-reveal>
+            {{ (page.content ?? '')|sanitize_html }}
+            {% if page.quote %}<blockquote>« {{ page.quote }} »</blockquote>{% endif %}
+        </div>
+        {{ include('partials/_page_blocks.html.twig', {blocks: page.blocks}) }}
+    </div>
+{% endblock %}

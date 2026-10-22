@@ -1,0 +1,30 @@
+{% extends 'site/ministry/_layout.html.twig' %}
+
+{% block title %}{{ page.title ?: 'Missions et attributions' }}{% endblock %}
+{% block meta_description %}{{ page.metaDescription ?: "Missions et attributions du Ministère de la Communication, chargé des Médias de la République du Bénin." }}{% endblock %}
+
+{% block section_content %}
+    {{ include('site/ministry/_heading.html.twig', {title: page.title ?: 'Missions et attributions'}) }}
+
+    {% if page.content %}
+        <div class="prose-site mb-12" data-reveal>{{ (page.content ?? '')|sanitize_html }}</div>
+    {% endif %}
+
+    <div class="grid gap-6 md:grid-cols-2">
+        {% for mission in missions %}
+            <div class="flex gap-5 rounded-2xl border border-line bg-card p-6" data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.08 }}">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-primary">{{ icon(mission.icon, 22, '', 1.5) }}</span>
+                <div>
+                    <h2 class="mb-2 text-13 font-bold uppercase tracking-wider text-ink">{{ mission.title }}</h2>
+                    <div class="rich-text text-14 text-muted">{{ (mission.description ?? '')|sanitize_html }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {{ include('partials/_page_blocks.html.twig', {blocks: page.blocks}) }}
+
+    {% if page.quote %}
+        <div class="prose-site mt-12"><blockquote>« {{ page.quote }} »</blockquote></div>
+    {% endif %}
+{% endblock %}

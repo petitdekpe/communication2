@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Portail institutionnel{% endblock %}
+
+{% block body %}
+    {% set s = site() %}
+
+    {# Hero #}
+    <section class="container-site flex flex-col items-center gap-16 pt-[140px] pb-24 md:flex-row md:pt-[200px]">
+        <div class="flex-1" data-reveal>
+            <h1 class="hero-title mb-8">{{ s.heroTitle|inline_html }}</h1>
+            {% if s.heroText|striptags|trim %}
+                <div class="rich-text mb-12 max-w-lg text-lg leading-relaxed font-medium text-muted md:text-xl">{{ (s.heroText ?? '')|sanitize_html }}</div>
+            {% endif %}
+            <div class="flex flex-col items-center gap-6 sm:flex-row">
+                <a href="{{ path('app_news') }}" class="inline-flex w-full items-center justify-center gap-3 rounded-full whitespace-nowrap bg-ink px-8 py-4 text-xs font-extrabold uppercase tracking-widest text-on-ink shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all outline-none hover:scale-105 hover:bg-muted focus-visible:ring-4 focus-visible:ring-ink/20 active:scale-95 sm:w-auto">Dernières actualités</a>
+                <a href="{{ path('app_projects') }}" class="group inline-flex w-full items-center justify-center gap-3 rounded-full whitespace-nowrap bg-transparent px-8 py-4 text-xs font-extrabold uppercase tracking-widest text-ink transition-all outline-none hover:bg-card hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-visible:ring-4 focus-visible:ring-ink/10 sm:w-auto">
+                    <span class="text-primary transition-transform group-hover:scale-110">{{ icon('circle-play', 20) }}</span>
+                    Découvrir les projets
+                </a>
+            </div>
+        </div>
+
+        <div class="relative w-full flex-1" data-reveal="zoom" data-reveal-delay="0.2">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_20px_60px_rgb(0,0,0,0.15)] md:aspect-square">
+                {% set hero_image = s.heroImage ? upload(s.heroImage, 'site') : (featured and featured.image ? upload(featured.image, 'articles') : null) %}
+                {% if hero_image %}
+                    <img src="{{ hero_image }}" alt="{{ featured ? featured.title : s.siteName }}" class="h-full w-full scale-105 object-cover" fetchpriority="high">
+                {% else %}
+                    <div class="h-full w-full bg-ink"></div>
+                {% endif %}
+                <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent"></div>
+                {% if featured %}
+                    <div class="absolute right-10 bottom-10 left-10">
+                        <span class="mb-3 block text-10 font-extrabold uppercase tracking-widest text-accent">À la une</span>
+                        <h2 class="mb-2 font-serif text-2xl leading-tight font-bold text-on-ink md:text-3xl">{{ featured.title }}</h2>
+                        <a href="{{ path('app_news_show', {slug: featured.slug}) }}" class="group mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-on-ink/80 transition-colors hover:text-on-ink">
+                            Lire le dossier <span class="transition-transform group-hover:translate-x-1">{{ icon('arrow-right', 16) }}</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {{ include('partials/_widgets.html.twig') }}
+
+    {# Latest news #}
+    <section class="container-site border-t border-line py-16 md:py-24">
+        <div class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div class="max-w-2xl">
+                <h2 class="section-title mb-4">Actualités de l'action publique</h2>
+                <p class="text-lg text-muted">Suivez les décisions, les chantiers et les publications du ministère.</p>
+            </div>
+            <a href="{{ path('app_news') }}" class="inline-flex items-center gap-2 rounded-sm py-2 font-semibold text-primary transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-primary">Toutes les actualités {{ icon('arrow-right', 20) }}</a>
+        </div>
+        <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {% for article in latestArticles %}
+                {{ include('partials/_news_card.html.twig', {article: article, delay: loop.index0 * 0.1}) }}
+            {% else %}
+                <p class="text-muted">Aucune actualité publiée pour le moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# Missions #}
+    {% if missions %}
+        <section class="py-16 md:py-24">
+            <div class="container-site">
+                <div class="mx-auto mb-16 max-w-3xl text-center" data-reveal>
+                    <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Missions &amp; Attributions</span>
+                    <h2 class="section-title mb-6">Un ministère au service de l'écosystème de l'information</h2>
+                    <p class="text-lg text-muted">Garantir le droit à l'information, accompagner le développement d'une presse libre et responsable, et porter la voix officielle de la République.</p>
+                </div>
+                {# Titles only on the home page; descriptions are on the "Missions et attributions" page. #}
+                {% set four = missions|length == 4 %}
+                <div class="flex flex-wrap justify-center gap-8">
+                    {% for mission in missions %}
+                        <a href="{{ path('app_missions') }}" class="lift group relative flex w-full flex-col items-center md:w-[calc(50%-1rem)] {{ four ? 'lg:w-[calc(25%-1.5rem)]' : 'lg:w-[calc(33.333%-1.334rem)]' }} overflow-hidden rounded-2xl bg-card p-8 text-center outline-none hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-visible:ring-2 focus-visible:ring-primary md:p-10" data-reveal data-reveal-delay="{{ loop.index0 * 0.08 }}">
+                            <div class="relative z-10 mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-surface text-ink transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary">
+                                {{ icon(mission.icon, 28, '', 1.5) }}
+                            </div>
+                            <h3 class="relative z-10 text-15 font-bold uppercase tracking-wider text-ink">{{ mission.title }}</h3>
+                            <div class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100"></div>
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="mt-12 text-center">
+                    <a href="{{ path('app_missions') }}" class="inline-flex items-center gap-2 rounded-sm py-2 font-semibold text-primary transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-primary">Voir les missions et attributions {{ icon('arrow-right', 20) }}</a>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {{ include('partials/_press_resources.html.twig') }}
+
+    {# Consultations #}
+    {% if s.consultationTitle %}
+        <section class="container-site border-t border-line py-16 md:py-24">
+            <div class="relative overflow-hidden rounded-lg bg-primary text-on-primary shadow-xl" data-reveal>
+                <div class="absolute top-0 right-0 h-full w-1/2 origin-top-right skew-x-12 transform bg-gradient-to-l from-on-primary/10 to-transparent"></div>
+                <div class="relative z-10 flex flex-col items-center justify-between gap-8 p-8 md:flex-row md:p-12 lg:p-16">
+                    <div class="max-w-2xl">
+                        <div class="mb-4 flex items-center gap-3">
+                            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent">{{ icon('message-square', 16) }}</div>
+                            <span class="text-10 font-bold uppercase tracking-widest text-accent">Consultations et dialogue</span>
+                        </div>
+                        <h2 class="mb-4 font-serif text-3xl font-semibold md:text-4xl">{{ s.consultationTitle }}</h2>
+                        {% if s.consultationText %}<p class="max-w-xl text-15 text-on-primary/80">{{ s.consultationText }}</p>{% endif %}
+                    </div>
+                    <div class="flex w-full shrink-0 flex-col gap-4 md:w-auto">
+                        <a href="{{ path('app_contact', {objet: 'consultation'}) }}" class="inline-flex items-center justify-center gap-2 rounded-sm bg-accent px-8 py-4 text-11 font-bold uppercase tracking-widest text-on-accent transition-colors hover:bg-card">Déposer une contribution</a>
+                        <a href="{{ path('app_news', {categorie: 'Compte rendu'}) }}" class="inline-flex items-center justify-center gap-2 rounded-sm border border-on-primary/20 bg-on-primary/10 px-8 py-4 text-11 font-bold uppercase tracking-widest text-on-primary transition-colors hover:bg-on-primary/20">Voir les résultats {{ icon('arrow-right', 14) }}</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {# Key figures #}
+    {% if keyFigures %}
+        <section class="container-site border-t border-line py-16 md:py-24">
+            {{ include('partials/_key_figures.html.twig') }}
+        </section>
+    {% endif %}
+
+    {{ include('partials/_newsletter.html.twig') }}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% set title = page.title ?: 'Programmes et projets' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block meta_description %}{{ page.metaDescription ?: page.intro|default('Programmes et projets du Ministère de la Communication, chargé des Médias.')|u.truncate(155, '…') }}{% endblock %}
+
+{% block body %}
+    <div class="container-site pt-32 pb-16 md:pt-36">
+        {{ include('partials/_breadcrumb.html.twig', {items: [{label: 'Notre action'}, {label: title}]}) }}
+
+        <h1 class="page-title mt-8 mb-6" data-reveal>{{ title }}</h1>
+        {% if page.kicker %}<h2 class="section-title mb-4 max-w-3xl" data-reveal>{{ page.kicker }}</h2>{% endif %}
+        {% if page.intro %}<p class="mb-10 max-w-3xl text-16 leading-relaxed text-ink" data-reveal>{{ page.intro }}</p>{% endif %}
+        {% if page.content %}<div class="rich-text mb-10 max-w-3xl text-16 text-ink" data-reveal>{{ (page.content ?? '')|sanitize_html }}</div>{% endif %}
+
+        <ol class="grid gap-4 md:grid-cols-2">
+            {% for project in projects %}
+                {# A project only gets its own page when details were written for it in the admin. #}
+                {% set has_details = project.description or project.content or project.image %}
+                <li data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.08 }}">
+                    {% if has_details %}<a href="{{ path('app_project_show', {slug: project.slug}) }}" class="group flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6 shadow-sm transition-colors hover:border-primary">
+                    {% else %}<div class="flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6 shadow-sm">{% endif %}
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-14 font-bold text-on-ink" aria-hidden="true">{{ loop.index }}</span>
+                        <span class="flex-1 text-lg leading-snug font-bold text-ink {{ has_details ? 'transition-colors group-hover:text-primary' }}">{{ project.title }}</span>
+                        {% if has_details %}<span class="text-muted transition-colors group-hover:text-primary">{{ icon('arrow-right', 18) }}</span>{% endif %}
+                    {% if has_details %}</a>{% else %}</div>{% endif %}
+                </li>
+            {% else %}
+                <li class="text-muted">Aucun projet publié pour le moment.</li>
+            {% endfor %}
+        </ol>
+
+        {{ include('partials/_page_blocks.html.twig', {blocks: page.blocks}) }}
+    </div>
+{% endblock %}

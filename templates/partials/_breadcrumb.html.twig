@@ -1,0 +1,14 @@
+{# items: list of {label, url?}; the last one is the current page #}
+<nav aria-label="Fil d'Ariane" class="flex flex-wrap items-center gap-2 py-4 text-11 font-bold uppercase tracking-wider text-muted">
+    <a href="{{ path('app_home') }}" class="flex items-center gap-1 rounded-sm transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Accueil">{{ icon('house', 14) }}</a>
+    {% for item in items %}
+        <span class="flex items-center gap-2">
+            <span class="text-line">{{ icon('chevron-right', 14) }}</span>
+            {% if loop.last or item.url is not defined %}
+                <span class="text-ink" {% if loop.last %}aria-current="page"{% endif %}>{{ item.label }}</span>
+            {% else %}
+                <a href="{{ item.url }}" class="rounded-sm transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">{{ item.label }}</a>
+            {% endif %}
+        </span>
+    {% endfor %}
+</nav>

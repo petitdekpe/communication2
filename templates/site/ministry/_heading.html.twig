@@ -1,0 +1,8 @@
+{# Heading of a page of the "Le ministère" group. Expects page (Page) and title. #}
+<div class="mb-10" data-reveal>
+    {% if page.kicker %}<span class="kicker">{{ page.kicker }}</span>{% endif %}
+    <h1 class="page-title mb-4">{{ title }}</h1>
+    {% if page.intro %}
+        <p class="max-w-3xl text-15 leading-relaxed text-muted md:text-lg">{{ page.intro }}</p>
+    {% endif %}
+</div>

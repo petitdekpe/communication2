@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Presse{% endblock %}
+{% block meta_description %}Ressources exclusives dédiées aux professionnels de l'information et des médias : accréditations, dossiers de presse, médiathèque.{% endblock %}
+
+{% block body %}
+    <div class="pt-32 md:pt-36">
+        <div class="container-site">
+            {{ include('partials/_page_header.html.twig', {
+                breadcrumb: [{label: 'Médias et presse'}],
+                title: 'Espace Presse',
+                intro: "Ressources exclusives dédiées aux professionnels de l'information et des médias.",
+            }) }}
+        </div>
+
+        {{ include('partials/_press_resources.html.twig') }}
+
+        {% if pressKits %}
+            <section class="container-site pb-4">
+                <h2 class="card-label mb-6">Derniers dossiers de presse</h2>
+                <div class="grid gap-3 md:grid-cols-2">
+                    {% for document in pressKits %}
+                        {{ include('partials/_document_row.html.twig', {document: document, compact: true}) }}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {{ include('partials/_widgets.html.twig') }}
+    </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{# pagination: App\Service\Pagination, route: string, params: array #}
+{% if pagination.pageCount > 1 %}
+    {% set params = params|default(app.request.query.all) %}
+    {% set item = 'flex h-10 min-w-10 items-center justify-center rounded-sm border px-3 text-11 font-bold uppercase tracking-widest transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary' %}
+    <nav class="mt-12 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
+        {% if pagination.hasPreviousPage %}
+            <a href="{{ path(route, params|merge({page: pagination.page - 1})) }}" class="{{ item }} border-line bg-card text-ink hover:border-primary hover:text-primary" rel="prev">Précédent</a>
+        {% endif %}
+        {% for p in 1..pagination.pageCount %}
+            {% if p == pagination.page %}
+                <span class="{{ item }} border-transparent bg-primary text-on-primary" aria-current="page">{{ p }}</span>
+            {% elseif p == 1 or p == pagination.pageCount or (p - pagination.page)|abs <= 2 %}
+                <a href="{{ path(route, params|merge({page: p})) }}" class="{{ item }} border-line bg-card text-ink hover:border-primary hover:text-primary">{{ p }}</a>
+            {% elseif (p - pagination.page)|abs == 3 %}
+                <span class="px-1 text-muted">…</span>
+            {% endif %}
+        {% endfor %}
+        {% if pagination.hasNextPage %}
+            <a href="{{ path(route, params|merge({page: pagination.page + 1})) }}" class="{{ item }} border-line bg-card text-ink hover:border-primary hover:text-primary" rel="next">Suivant</a>
+        {% endif %}
+    </nav>
+{% endif %}

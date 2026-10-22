@@ -1,0 +1,69 @@
+{% extends 'site/ministry/_layout.html.twig' %}
+
+{% set s = site() %}
+{% set name = s.ministerName ?: 'La Ministre' %}
+
+{% block title %}{{ name }}{% endblock %}
+{% block meta_description %}{{ page.metaDescription ?: 'Message de ' ~ name ~ ', ' ~ (s.ministerFunction ?: 'Ministre de la Communication') ~ ' de la République du Bénin.' }}{% endblock %}
+{% block og_image %}{% if s.ministerPhoto %}<meta property="og:image" content="{{ absolute_url(upload(s.ministerPhoto, 'site')) }}">{% else %}{{ parent() }}{% endif %}{% endblock %}
+
+{% block section_content %}
+    <div class="grid items-start gap-10 md:grid-cols-12">
+        <div class="relative md:col-span-5" data-reveal="left">
+            <div class="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface shadow-xl">
+                {% if s.ministerPhoto %}
+                    <img src="{{ upload(s.ministerPhoto, 'site') }}" alt="Portrait officiel de {{ name }}" class="h-full w-full object-cover">
+                    <div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+                {% else %}
+                    <div class="flex h-full w-full flex-col items-center justify-center gap-6 bg-gradient-to-b from-card to-surface p-10">
+                        <img src="{{ asset('favic-mcm.png') }}" alt="Armoiries de la République du Bénin" class="w-40 opacity-90">
+                        <span class="text-center text-10 font-bold uppercase tracking-widest text-muted">Portrait officiel</span>
+                    </div>
+                {% endif %}
+            </div>
+            {% if s.ministerFunction or s.ministerAppointment %}
+                <div class="card mt-6 p-6">
+                    <h2 class="card-label mb-4">En bref</h2>
+                    <ul class="space-y-3 text-13 font-medium text-ink">
+                        {% if s.ministerFunction %}
+                            <li class="flex justify-between gap-4 border-b border-line pb-2"><span class="text-muted">Fonction</span><span class="max-w-[220px] text-right">{{ s.ministerFunction }}</span></li>
+                        {% endif %}
+                        {% if s.ministerAppointment %}
+                            <li class="flex justify-between gap-4 border-b border-line pb-2"><span class="text-muted">Nomination</span><span>{{ s.ministerAppointment }}</span></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="md:col-span-7" data-reveal="right" data-reveal-delay="0.1">
+            <h1 class="page-title mb-3">{{ name }}</h1>
+            {% if s.ministerFunction %}<p class="mb-6 text-sm font-bold uppercase tracking-widest text-primary">{{ s.ministerFunction }}</p>{% endif %}
+
+            {% set socials = s.ministerSocialLinks %}
+            {% if socials %}
+                <ul class="mb-8 flex flex-wrap gap-2" aria-label="Réseaux sociaux de {{ name }}">
+                    {% for network in socials %}
+                        <li>
+                            <a href="{{ network.url }}" target="_blank" rel="noopener" title="{{ network.label }}" aria-label="{{ name }} sur {{ network.label }}"
+                               class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-ink transition-colors outline-none hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:ring-2 focus-visible:ring-primary">
+                                {{ icon(network.icon, 18) }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if page.intro %}<p class="mb-6 text-lg leading-relaxed text-muted">{{ page.intro }}</p>{% endif %}
+            <div class="prose-site">
+                {{ (page.content ?? '')|sanitize_html }}
+                {% if page.quote %}
+                    <blockquote>« {{ page.quote }} »</blockquote>
+                {% endif %}
+            </div>
+            {% if s.ministerName %}
+                <p class="mt-8 font-serif text-lg font-semibold text-ink">{{ s.ministerName }}</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

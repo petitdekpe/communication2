@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demande d'accréditation{% endblock %}
+{% block meta_description %}Formulaire de demande d'accréditation presse pour couvrir les activités officielles du Ministère de la Communication.{% endblock %}
+
+{% block body %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_page_header.html.twig', {
+            breadcrumb: [{label: 'Médias et presse', url: path('app_press')}, {label: 'Accréditation'}],
+            title: "Demande d'accréditation",
+            intro: "Les journalistes et professionnels des médias souhaitant couvrir une activité officielle du ministère sont invités à remplir ce formulaire au moins 48 heures avant l'événement.",
+        }) }}
+
+        <div class="grid gap-12 md:grid-cols-3">
+            {{ form_start(form, {attr: {class: 'md:col-span-2', novalidate: 'novalidate'}}) }}
+                <div class="grid gap-x-6 sm:grid-cols-2">
+                    {{ form_row(form.fullName) }}
+                    {{ form_row(form.mediaOutlet) }}
+                    {{ form_row(form.jobTitle) }}
+                    {{ form_row(form.pressCardNumber) }}
+                    {{ form_row(form.email) }}
+                    {{ form_row(form.phone) }}
+                </div>
+                {{ form_row(form.eventName) }}
+                {{ form_row(form.message) }}
+                {{ form_row(form.consent) }}
+                <button type="submit" class="btn btn-primary mt-2">Envoyer la demande</button>
+            {{ form_end(form) }}
+
+            <aside class="h-fit rounded-lg border border-line bg-surface p-6 text-13 text-muted">
+                <h2 class="mb-4 text-11 font-extrabold uppercase tracking-widest text-ink">Pièces à présenter</h2>
+                <ul class="list-disc space-y-2 pl-4">
+                    <li>Carte de presse en cours de validité ou attestation de l'employeur</li>
+                    <li>Pièce d'identité</li>
+                    <li>Ordre de mission de la rédaction</li>
+                </ul>
+                <p class="mt-6">La confirmation est adressée par e-mail. Consultez l'<a href="{{ path('app_agenda') }}" class="font-bold text-primary hover:underline">agenda institutionnel</a> pour les prochains rendez-vous.</p>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

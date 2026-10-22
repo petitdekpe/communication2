@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+{% block meta_description %}Contactez les services du Ministère de la Communication, chargé des Médias.{% endblock %}
+
+{% block body %}
+    {% set s = site() %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_page_header.html.twig', {
+            breadcrumb: [{label: 'Contact'}],
+            title: 'Nous contacter',
+            intro: 'Pour toute demande d’information, réclamation ou assistance, veuillez utiliser le formulaire ci-dessous ou nous joindre par téléphone.',
+        }) }}
+
+        <div class="grid gap-12 md:grid-cols-2">
+            {{ form_start(form, {attr: {class: 'flex flex-col', novalidate: 'novalidate'}}) }}
+                {{ form_row(form.subject) }}
+                {{ form_row(form.fullName) }}
+                {{ form_row(form.email) }}
+                {{ form_row(form.message) }}
+                {{ form_row(form.consent) }}
+                <button type="submit" class="btn btn-primary mt-2">Envoyer le message</button>
+            {{ form_end(form) }}
+
+            <div class="h-fit rounded-lg border border-line bg-surface p-8" data-reveal>
+                <h2 class="mb-6 text-13 font-extrabold uppercase tracking-widest text-ink">Coordonnées officielles</h2>
+                <ul class="space-y-4 text-13 font-medium text-muted">
+                    {% if s.address %}<li class="flex gap-3"><span class="mt-0.5 shrink-0 text-primary">{{ icon('map-pin', 16) }}</span><span><strong class="text-ink">Adresse :</strong> {{ s.address }}</span></li>{% endif %}
+                    {% if s.phone %}<li class="flex gap-3"><span class="mt-0.5 shrink-0 text-primary">{{ icon('phone', 16) }}</span><span><strong class="text-ink">Téléphone :</strong> <a href="tel:{{ s.phone|replace({' ': ''}) }}" class="hover:text-primary">{{ s.phone }}</a></span></li>{% endif %}
+                    {% if s.email %}<li class="flex gap-3"><span class="mt-0.5 shrink-0 text-primary">{{ icon('mail', 16) }}</span><span><strong class="text-ink">E-mail :</strong> <a href="mailto:{{ s.email }}" class="hover:text-primary">{{ s.email }}</a></span></li>{% endif %}
+                    {% if s.openingHours %}<li class="flex gap-3"><span class="mt-0.5 shrink-0 text-primary">{{ icon('clock', 16) }}</span><span><strong class="text-ink">Horaires :</strong> {{ s.openingHours }}</span></li>{% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

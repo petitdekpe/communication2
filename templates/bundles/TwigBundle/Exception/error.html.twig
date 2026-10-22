@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% set messages = {
+    404: ['Page introuvable', "La page que vous recherchez n'existe pas ou a été déplacée."],
+    403: ['Accès refusé', "Vous n'avez pas l'autorisation d'accéder à cette page."],
+} %}
+{% set message = messages[status_code] ?? ['Une erreur est survenue', 'Le service rencontre un problème momentané. Veuillez réessayer dans quelques instants.'] %}
+
+{% block title %}{{ message[0] }}{% endblock %}
+
+{% block body %}
+    <div class="mx-auto max-w-3xl px-6 pt-40 pb-24 text-center md:pt-48">
+        <span class="kicker">Erreur {{ status_code }}</span>
+        <h1 class="page-title mb-6">{{ message[0] }}</h1>
+        <p class="mx-auto mb-10 max-w-xl text-15 leading-relaxed text-muted md:text-lg">{{ message[1] }}</p>
+        <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+            <a href="{{ path('app_search') }}" class="btn btn-outline">{{ icon('search', 14) }} Rechercher</a>
+        </div>
+    </div>
+{% endblock %}

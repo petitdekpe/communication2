@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Plan du site{% endblock %}
+
+{% block body %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_page_header.html.twig', {breadcrumb: [{label: 'Plan du site'}], title: 'Plan du site'}) }}
+        <div class="grid gap-10 sm:grid-cols-2">
+            <div>
+                <h2 class="card-label mb-4">Accueil</h2>
+                <ul class="space-y-2 text-15 font-medium">
+                    <li><a href="{{ path('app_home') }}" class="text-ink hover:text-primary">Page d'accueil</a></li>
+                    {% for item in main_menu()|filter(i => i.children is not defined) %}
+                        <li><a href="{{ path(item.route) }}" class="text-ink hover:text-primary">{{ item.label }}</a></li>
+                    {% endfor %}
+                    <li><a href="{{ path('app_contact') }}" class="text-ink hover:text-primary">Contact</a></li>
+                    <li><a href="{{ path('app_search') }}" class="text-ink hover:text-primary">Recherche</a></li>
+                </ul>
+            </div>
+            {% for item in main_menu()|filter(i => i.children is defined) %}
+                <div>
+                    <h2 class="card-label mb-4">{{ item.label }}</h2>
+                    <ul class="space-y-2 text-15 font-medium">
+                        {% for child in item.children %}
+                            <li><a href="{{ path(child.route, child.params ?? {}) }}" class="text-ink hover:text-primary">{{ child.label }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+            {% set extra = pages|filter(p => p.slug not in ['ministere', 'ministre', 'missions', 'organisation']) %}
+            {% if extra %}
+                <div>
+                    <h2 class="card-label mb-4">Informations légales</h2>
+                    <ul class="space-y-2 text-15 font-medium">
+                        {% for page in extra %}
+                            <li><a href="{{ path('app_page', {slug: page.slug}) }}" class="text-ink hover:text-primary">{{ page.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

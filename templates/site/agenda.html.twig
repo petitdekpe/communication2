@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Agenda Public{% endblock %}
+{% block meta_description %}Consultez l'agenda public, les événements et les consultations du Ministère de la Communication.{% endblock %}
+
+{% macro event_card(event, past) %}
+    <div id="evenement-{{ event.id }}" class="card flex scroll-mt-32 items-start gap-6 p-6 {{ past ? 'opacity-75' : '' }}" data-reveal>
+        <div class="flex min-w-[70px] flex-col items-center justify-center border-l-4 {{ past ? 'border-line' : 'border-accent' }} bg-surface px-4 py-3">
+            <span class="text-2xl leading-none font-bold text-ink">{{ event.startAt|date('d') }}</span>
+            <span class="mt-1 text-xs font-bold uppercase text-muted">{{ event.startAt|format_datetime(pattern: 'MMM')|trim('.') }}</span>
+            <span class="text-10 font-semibold text-muted">{{ event.startAt|date('Y') }}</span>
+        </div>
+        <div>
+            <h3 class="text-lg font-bold text-ink">{{ event.title }}</h3>
+            <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                {% if event.location %}<span class="inline-flex items-center gap-1">{{ icon('map-pin', 14, 'text-primary') }} {{ event.location }}</span><span>•</span>{% endif %}
+                <span class="inline-flex items-center gap-1">{{ icon('clock', 14, 'text-primary') }} {{ event.startAt|date('H:i') }}{% if event.endAt %} - {{ event.endAt|date(event.endAt|date('Ymd') == event.startAt|date('Ymd') ? 'H:i' : 'd/m/Y H:i') }}{% endif %}</span>
+            </p>
+            {% if event.description %}<p class="mt-3 text-14 leading-relaxed text-muted">{{ event.description }}</p>{% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% block body %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_page_header.html.twig', {
+            breadcrumb: [{label: 'Agenda institutionnel'}],
+            title: 'Agenda institutionnel',
+            intro: 'Retrouvez les prochains événements, conférences de presse, et ateliers organisés ou parrainés par le Ministère.',
+        }) }}
+
+        <h2 class="card-label mb-4">À venir</h2>
+        <div class="space-y-4">
+            {% for event in upcoming %}
+                {{ _self.event_card(event, false) }}
+            {% else %}
+                <p class="card p-6 text-muted">Aucun événement programmé pour le moment.</p>
+            {% endfor %}
+        </div>
+
+        {% if past %}
+            <h2 class="card-label mt-16 mb-4">Événements passés</h2>
+            <div class="space-y-4">
+                {% for event in past %}
+                    {{ _self.event_card(event, true) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="mt-12 rounded-lg border border-line bg-card p-6 text-sm text-muted">
+            Journaliste ? <a href="{{ path('app_accreditation') }}" class="font-bold text-primary hover:underline">Demandez votre accréditation</a> pour couvrir un événement officiel.
+        </div>
+    </div>
+{% endblock %}

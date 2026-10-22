@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{# Pages of the "Le ministère" group: shared breadcrumb and section menu. #}
+{% block body %}
+    {% set current_route = app.request.attributes.get('_route') %}
+    {% set section = ministry_menu() %}
+    {% set current = section|filter(link => link.route == current_route)|first %}
+
+    <div class="container-site pt-32 pb-16 md:pt-36">
+        {{ include('partials/_breadcrumb.html.twig', {items: current_route == 'app_ministry'
+            ? [{label: 'Le ministère'}]
+            : [{label: 'Le ministère', url: path('app_ministry')}, {label: current ? current.label : block('title')}]
+        }) }}
+
+        <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <aside class="lg:col-span-3">
+                <nav aria-label="Rubrique Le ministère" class="lg:sticky lg:top-32">
+                    <p class="card-label mb-3 hidden lg:block">Le ministère</p>
+                    <ul class="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-line lg:px-0 lg:pb-0">
+                        {% for link in section %}
+                            {% set active = link.route == current_route %}
+                            <li class="shrink-0">
+                                <a href="{{ path(link.route) }}" {% if active %}aria-current="page"{% endif %}
+                                   class="block rounded-full border px-4 py-2 text-13 whitespace-nowrap transition-colors lg:-ml-px lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:py-2.5 lg:text-14
+                                          {{ active ? 'border-primary bg-primary font-bold text-on-primary lg:bg-transparent lg:text-primary' : 'border-line bg-card font-medium text-ink hover:border-primary hover:text-primary lg:border-transparent lg:bg-transparent' }}">
+                                    {{ link.label }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            </aside>
+
+            <div class="min-w-0 lg:col-span-9">
+                {% block section_content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    {% block after_section %}{% endblock %}
+{% endblock %}

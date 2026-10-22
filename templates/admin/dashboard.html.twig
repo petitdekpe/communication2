@@ -1,0 +1,67 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    {% if unreadMessages %}
+        <div class="mcm-alert">
+            <span><i class="fa fa-inbox"></i> {{ unreadMessages }} message{{ unreadMessages > 1 ? 's' }} de contact non traité{{ unreadMessages > 1 ? 's' }}.</span>
+            <a href="{{ path('admin_contact_message_index') }}">Consulter</a>
+        </div>
+    {% endif %}
+    {% if pendingAccreditations %}
+        <div class="mcm-alert">
+            <span><i class="fa fa-id-card"></i> {{ pendingAccreditations }} demande{{ pendingAccreditations > 1 ? 's' }} d'accréditation en attente.</span>
+            <a href="{{ path('admin_accreditation_request_index') }}">Traiter</a>
+        </div>
+    {% endif %}
+
+    <div class="mcm-stats">
+        {% for stat in stats %}
+            <a class="mcm-stat" href="{{ path(stat.route) }}">
+                <i class="{{ stat.icon }}"></i>
+                <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="mcm-grid">
+        <div class="mcm-box">
+            <h2>Dernières actualités</h2>
+            <ul>
+                {% for article in latestArticles %}
+                    <li>
+                        <a href="{{ path('admin_article_edit', {entityId: article.id}) }}">{{ article.title|u.truncate(60, '…') }}</a>
+                        <span style="white-space:nowrap;opacity:.7">{{ article.publishedAt|date('d/m/Y') }}{% if not article.isPublished %} · brouillon{% endif %}</span>
+                    </li>
+                {% else %}
+                    <li>Aucune actualité.</li>
+                {% endfor %}
+            </ul>
+            <p style="margin:1rem 0 0"><a href="{{ path('admin_article_new') }}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Nouvelle actualité</a></p>
+        </div>
+
+        <div class="mcm-box">
+            <h2>Prochains rendez-vous</h2>
+            <ul>
+                {% for event in upcomingEvents %}
+                    <li>
+                        <a href="{{ path('admin_event_edit', {entityId: event.id}) }}">{{ event.title|u.truncate(55, '…') }}</a>
+                        <span style="white-space:nowrap;opacity:.7">{{ event.startAt|date('d/m/Y H:i') }}</span>
+                    </li>
+                {% else %}
+                    <li>Aucun événement à venir.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="mcm-box">
+            <h2>Apparence du site</h2>
+            <p style="font-size:.875rem;margin:0">Palette actuelle :</p>
+            <div class="mcm-swatch-row">
+                {% for color in settings.cssVariables %}<i style="background: {{ color }}" title="{{ color }}"></i>{% endfor %}
+            </div>
+            <p style="margin:1rem 0 0"><a href="{{ path('admin_site_settings_index') }}" class="btn btn-secondary btn-sm"><i class="fa fa-palette"></i> Modifier les couleurs</a></p>
+        </div>
+    </div>
+{% endblock %}

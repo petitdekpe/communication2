@@ -1,0 +1,17 @@
+{% extends '@EasyAdmin/page/login.html.twig' %}
+
+{# The login page is rendered outside the dashboard: apply the site theme here too. #}
+{% block head_stylesheets %}
+    {{ parent() }}
+    {% set theme = site().themeVariables %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('admin/admin.css') }}">
+    <style>
+        :root, .ea-dark-scheme {
+            --ea-primary: {{ theme['--color-primary'] }};
+            --ea-primary-foreground: {{ theme['--color-on-primary'] }};
+        }
+    </style>
+{% endblock %}

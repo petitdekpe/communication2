@@ -1,0 +1,23 @@
+{# document: Document, compact: bool #}
+{% set extension = document.file ? document.file|split('.')|last|upper : 'PDF' %}
+<div class="group relative flex flex-col justify-between gap-4 rounded-xl p-5 transition-colors hover:bg-surface sm:flex-row sm:items-center {{ compact|default(false) ? 'border border-line bg-card' : '' }}" {% if not compact|default(false) %}data-reveal="right" data-reveal-delay="{{ delay|default(0) }}"{% endif %}>
+    {% if document.file %}
+        <a href="{{ upload(document.file, 'documents') }}" download class="absolute inset-0 z-10 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Télécharger {{ document.title }}"></a>
+    {% endif %}
+    <div class="relative z-0 flex flex-1 items-start gap-5">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-card shadow-sm">
+            <span class="text-10 font-black text-highlight">{{ extension }}</span>
+        </div>
+        <div class="flex flex-col justify-center">
+            <span class="mb-1 text-10 font-bold uppercase tracking-widest text-muted">{{ document.type }}</span>
+            <h3 class="text-16 leading-tight font-bold text-ink transition-colors group-hover:text-primary">{{ document.title }}</h3>
+            <div class="mt-2 flex items-center gap-3 text-11 font-medium text-muted">
+                <span>{{ document.publishedAt|format_datetime(pattern: 'dd MMM yyyy') }}</span>
+                {% if document.fileSize %}<span>•</span><span>{{ document.fileSize|file_size }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="relative z-0 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card text-ink shadow-sm transition-all group-hover:bg-primary group-hover:text-on-primary">
+        {{ icon('download', 16) }}
+    </div>
+</div>

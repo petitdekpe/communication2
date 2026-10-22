@@ -1,0 +1,110 @@
+{% set s = site() %}
+{% set current_route = app.request.attributes.get('_route') ?? '' %}
+{% set top_link = 'transition-colors outline-none hover:text-accent focus-visible:ring-2 focus-visible:ring-accent' %}
+
+{# An entry is active on its own route (and "match" routes); entries with parameters also need matching query values. #}
+{% macro is_active(link, current_route) %}
+    {%- set params_match = true -%}
+    {%- for key, value in link.params ?? {} -%}
+        {%- if app.request.query.get(key) != value %}{% set params_match = false %}{% endif -%}
+    {%- endfor -%}
+    {{- (current_route == link.route and params_match) or current_route in (link.match ?? []) ? '1' : '' -}}
+{% endmacro %}
+
+<header class="fixed top-0 z-50 flex w-full flex-col" data-controller="header">
+    <div class="topbar hidden h-10 overflow-hidden bg-ink text-10 font-semibold uppercase tracking-widest text-on-ink md:block">
+        <div class="container-site flex h-full items-center justify-between">
+            <div class="flex gap-6">
+                <a href="{{ path('app_press') }}" class="{{ top_link }}">Espace presse</a>
+                <a href="{{ path('app_documents') }}" class="{{ top_link }}">Documents récents</a>
+                <a href="{{ path('app_agenda') }}" class="{{ top_link }}">Agenda</a>
+            </div>
+            <div class="flex gap-6">
+                <a href="{{ path('app_page', {slug: 'accessibilite'}) }}" class="{{ top_link }}">Accessibilité</a>
+                <a href="{{ path('app_contact') }}" class="{{ top_link }}">Contact</a>
+                <div class="flex items-center gap-2 border-l border-on-ink/20 pl-6">
+                    <span class="font-bold text-accent" aria-current="true">FR</span>
+                    <span class="text-on-ink/40" aria-hidden="true">|</span>
+                    <span class="cursor-not-allowed text-on-ink/50" title="Version anglaise bientôt disponible">EN</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-b border-line bg-card transition-shadow duration-300 [.is-scrolled_&]:shadow-sm">
+        <div class="container-site flex h-20 items-center justify-between gap-6">
+            <a href="{{ path('app_home') }}" class="shrink-0 rounded-sm transition-opacity outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
+                <img src="{{ asset('logo-mcm.png') }}" alt="{{ s.siteName }} - République du Bénin" class="h-14 w-auto sm:h-16" width="240" height="64">
+            </a>
+
+            <nav class="hidden h-full items-center gap-5 lg:flex xl:gap-8" aria-label="Navigation principale">
+                {% for item in main_menu() %}
+                    {% if item.children is defined %}
+                        {% set group_active = item.children|filter(child => _self.is_active(child, current_route)|trim)|length > 0 %}
+                        <div class="dropdown group relative flex h-full items-center" data-controller="dropdown" data-action="mouseenter->dropdown#open mouseleave->dropdown#close keydown.esc->dropdown#close">
+                            <button type="button" class="nav-link flex items-center gap-1.5" aria-expanded="false" aria-controls="menu-{{ item.key }}" {% if group_active %}aria-current="page"{% endif %} data-dropdown-target="button" data-action="dropdown#toggle">
+                                {{ item.label }}
+                                <span class="transition-transform duration-300 group-[.is-open]:rotate-180">{{ icon('chevron-down', 16) }}</span>
+                            </button>
+                            <div id="menu-{{ item.key }}" class="dropdown-panel invisible absolute top-full left-1/2 z-50 w-72 -translate-x-1/2 translate-y-2 pt-1 opacity-0 transition-all duration-200 group-[.is-open]:visible group-[.is-open]:translate-y-0 group-[.is-open]:opacity-100" data-dropdown-target="panel">
+                                <ul class="rounded-2xl border border-line bg-card p-3 shadow-[0_20px_50px_rgb(0,0,0,0.12)]">
+                                    {% for child in item.children %}
+                                        {% set active = _self.is_active(child, current_route)|trim %}
+                                        <li>
+                                            <a href="{{ path(child.route, child.params ?? {}) }}" class="block rounded-lg px-4 py-2.5 text-15 transition-colors outline-none hover:bg-surface hover:text-primary focus-visible:bg-surface focus-visible:text-primary {{ active ? 'font-bold text-ink' : 'font-medium text-ink/85' }}" {% if active %}aria-current="page"{% endif %}>{{ child.label }}</a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{{ path(item.route) }}" class="nav-link" {% if _self.is_active(item, current_route)|trim %}aria-current="page"{% endif %}>{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary" aria-label="Recherche" data-action="header#toggleSearch">
+                    {{ icon('search', 20) }}
+                </button>
+                <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary lg:hidden" aria-label="Menu principal" aria-expanded="false" aria-controls="mobile-menu" data-header-target="menuButton" data-action="header#toggleMenu">
+                    <span data-header-target="openIcon">{{ icon('menu', 24) }}</span>
+                    <span data-header-target="closeIcon" hidden>{{ icon('x', 24) }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="border-t border-line bg-card" data-header-target="search" hidden>
+            <form action="{{ path('app_search') }}" method="get" class="container-site flex items-center gap-3 py-4" role="search">
+                <label for="site-search" class="sr-only">Rechercher sur le site</label>
+                <span class="text-muted">{{ icon('search', 18) }}</span>
+                <input id="site-search" type="search" name="q" value="{{ app.request.query.get('q') }}" placeholder="Rechercher une actualité, un document, un événement..." class="flex-1 bg-transparent py-2 text-15 font-medium text-ink placeholder:text-muted/70 focus:outline-none" data-header-target="searchInput" required minlength="2">
+                <button type="submit" class="btn btn-primary">Rechercher</button>
+            </form>
+        </div>
+
+        <nav id="mobile-menu" class="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-line bg-card lg:hidden" data-header-target="menu" aria-label="Navigation mobile" hidden>
+            <div class="container-site flex flex-col py-4">
+                {% for item in main_menu() %}
+                    {% if item.children is defined %}
+                        <div class="border-b border-surface py-3">
+                            <p class="mb-2 text-11 font-bold uppercase tracking-widest text-muted">{{ item.label }}</p>
+                            <ul class="flex flex-col">
+                                {% for child in item.children %}
+                                    {% set active = _self.is_active(child, current_route)|trim %}
+                                    <li><a href="{{ path(child.route, child.params ?? {}) }}" class="block py-2 text-15 {{ active ? 'font-bold text-primary' : 'font-medium text-ink' }}">{{ child.label }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ path(item.route) }}" class="border-b border-surface py-3 text-13 font-bold uppercase tracking-wider {{ _self.is_active(item, current_route)|trim ? 'text-primary' : 'text-ink' }}">{{ item.label }}</a>
+                    {% endif %}
+                {% endfor %}
+                <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-11 font-bold uppercase tracking-widest text-muted">
+                    <a href="{{ path('app_contact') }}">Contact</a>
+                    <a href="{{ path('app_page', {slug: 'accessibilite'}) }}">Accessibilité</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>

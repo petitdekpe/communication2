@@ -1,0 +1,21 @@
+<section id="newsletter" class="scroll-mt-32 bg-ink py-16 text-on-ink md:py-24">
+    <div class="mx-auto max-w-4xl px-6 text-center" data-reveal>
+        <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-on-ink/10 text-accent">{{ icon('mail', 28) }}</div>
+        <h2 class="mb-4 font-serif text-3xl font-semibold">La lettre d'information officielle</h2>
+        <p class="mx-auto mb-10 max-w-2xl text-lg text-on-ink/80">Recevez l'essentiel de l'actualité du ministère, les communiqués officiels et l'agenda public directement dans votre boîte de réception.</p>
+        <form action="{{ path('app_newsletter') }}" method="post" class="mx-auto flex max-w-xl flex-col gap-4" data-controller="consent" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('newsletter') }}">
+            <div class="flex flex-col gap-3 md:flex-row">
+                <label for="email-newsletter" class="sr-only">Adresse e-mail</label>
+                <input type="email" id="email-newsletter" name="email" placeholder="votre.adresse@email.com" required class="flex-1 rounded-sm border border-on-ink/20 bg-on-ink/5 px-4 py-3 text-on-ink transition-all placeholder:text-on-ink/40 focus:border-transparent focus:ring-2 focus:ring-accent focus:outline-none">
+                <button type="submit" class="flex items-center justify-center gap-2 rounded-sm bg-accent px-6 py-3 font-semibold whitespace-nowrap text-on-accent transition-all outline-none hover:scale-[1.02] hover:bg-card focus:ring-2 focus:ring-on-ink focus:ring-offset-2 focus:ring-offset-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100" data-consent-target="submit">
+                    S'abonner {{ icon('arrow-right', 18) }}
+                </button>
+            </div>
+            <div class="mt-2 flex items-start gap-3 text-left">
+                <input type="checkbox" id="newsletter-consent" name="consent" value="1" class="mt-1 accent-accent" required data-consent-target="checkbox" data-action="consent#update">
+                <label for="newsletter-consent" class="cursor-pointer text-xs leading-relaxed text-on-ink/60">En soumettant ce formulaire, j'accepte que mon adresse e-mail soit utilisée pour m'envoyer la lettre d'information du ministère. Mes données seront traitées conformément à la politique de confidentialité en vigueur au Bénin.</label>
+            </div>
+        </form>
+    </div>
+</section>

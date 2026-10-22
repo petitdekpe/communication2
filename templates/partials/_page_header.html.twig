@@ -1,0 +1,9 @@
+{# breadcrumb: list, title: string, intro: ?string, centered: bool #}
+{{ include('partials/_breadcrumb.html.twig', {items: breadcrumb}) }}
+<div class="mt-8 mb-12 {{ centered|default(false) ? 'text-center' : '' }}" data-reveal>
+    {% if kicker|default(null) %}<span class="kicker">{{ kicker }}</span>{% endif %}
+    <h1 class="page-title mb-4">{{ title }}</h1>
+    {% if intro|default(null) %}
+        <p class="max-w-3xl text-15 leading-relaxed text-muted md:text-lg {{ centered|default(false) ? 'mx-auto' : '' }}">{{ intro }}</p>
+    {% endif %}
+</div>

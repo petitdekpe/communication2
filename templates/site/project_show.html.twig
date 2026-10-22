@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ project.title }}{% endblock %}
+{% block meta_description %}{{ (project.description ?: project.title)|u.truncate(155, '…') }}{% endblock %}
+
+{% block body %}
+    {% set done = project.progress is not null and project.progress >= 100 %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_breadcrumb.html.twig', {items: [{label: 'Notre action'}, {label: 'Programmes et projets', url: path('app_projects')}, {label: project.title|u.truncate(40, '…')}]}) }}
+
+        <header class="mt-8 mb-10" data-reveal>
+            {% if project.status %}
+                <span class="mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-10 font-extrabold uppercase tracking-widest {{ done ? 'bg-primary/10 text-primary' : 'bg-accent/20 text-accent-dark' }}">
+                    {{ icon(done ? 'circle-check' : 'clock', 14) }} {{ project.status }}
+                </span>
+            {% endif %}
+            <h1 class="page-title mb-6">{{ project.title }}</h1>
+            {% if project.description %}<p class="text-lg leading-relaxed font-medium text-muted md:text-xl">{{ project.description }}</p>{% endif %}
+        </header>
+
+        {% if project.image %}
+            <img src="{{ upload(project.image, 'projects') }}" alt="" class="mb-10 h-[260px] w-full rounded-lg object-cover shadow-sm md:h-[400px]" data-reveal>
+        {% endif %}
+
+        {% if project.progress is not null or project.impact %}
+            <div class="mb-10 grid gap-4 sm:grid-cols-2">
+                {% if project.progress is not null %}
+                    <div class="card p-5">
+                        <span class="card-label mb-3 block">Avancement</span>
+                        <div class="mb-2 text-3xl font-bold text-ink tabular-nums">{{ project.progress }} %</div>
+                        <div class="h-1.5 overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-primary" style="width: {{ project.progress }}%"></div></div>
+                    </div>
+                {% endif %}
+                {% if project.impact %}
+                    <div class="border-l-2 border-primary bg-card p-5">
+                        <span class="card-label mb-3 block">Impact attendu</span>
+                        <p class="text-14 font-semibold text-ink">{{ project.impact }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if project.content %}
+            <div class="prose-site">{{ (project.content ?? '')|sanitize_html }}</div>
+        {% endif %}
+
+        <a href="{{ path('app_projects') }}" class="btn btn-outline mt-12">{{ icon('arrow-right', 14, 'rotate-180') }} Tous les programmes et projets</a>
+    </div>
+{% endblock %}

@@ -1,3 +1,303 @@
-body {
-    background-color: skyblue;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@source "../../templates";
+
+/*
+ * Default theme. Every color and font size below is overridden at runtime by the
+ * values chosen in the admin (see theme_css() in base.html.twig): templates must only
+ * use these theme colors (never white, red-500...) so that a theme applies everywhere.
+ */
+@theme {
+    --font-sans: "Montserrat", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    /* Titles use the same typeface ("font-serif" classes are kept for the heading styles). */
+    --font-serif: var(--font-sans);
+
+    --color-primary: #162233;
+    --color-accent: #fcd116;
+    --color-highlight: #e8112d;
+    --color-ink: #102a2a;
+    --color-muted: #51605f;
+    --color-surface: #f8f7f2;
+    --color-card: #ffffff;
+    --color-line: #d9e2de;
+    /* Text placed on a colored background: computed (light or dark) from the color's contrast. */
+    --color-on-primary: #ffffff;
+    --color-on-accent: #102a2a;
+    --color-on-highlight: #ffffff;
+    --color-on-ink: #ffffff;
+    --color-primary-dark: color-mix(in oklab, var(--color-primary) 82%, black);
+    --color-accent-dark: color-mix(in oklab, var(--color-accent) 70%, black);
+
+    /* Text sizes, all multiplied by the "Taille générale du texte" setting. */
+    --text-xs: calc(0.75rem * var(--font-scale));
+    --text-sm: calc(0.875rem * var(--font-scale));
+    --text-base: calc(1rem * var(--font-scale));
+    --text-lg: calc(1.125rem * var(--font-scale));
+    --text-xl: calc(1.25rem * var(--font-scale));
+    --text-2xl: calc(1.5rem * var(--font-scale));
+    --text-3xl: calc(1.875rem * var(--font-scale));
+    --text-4xl: calc(2.25rem * var(--font-scale));
+    --text-5xl: calc(3rem * var(--font-scale));
+    --text-9: calc(9px * var(--font-scale));
+    --text-10: calc(10px * var(--font-scale));
+    --text-11: calc(11px * var(--font-scale));
+    --text-12: calc(12px * var(--font-scale));
+    --text-13: calc(13px * var(--font-scale));
+    --text-14: calc(14px * var(--font-scale));
+    --text-15: calc(15px * var(--font-scale));
+    --text-16: calc(16px * var(--font-scale));
+
+    --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+@layer base {
+    :root {
+        --font-scale: 1;
+        --fs-hero: 64px;
+        --fs-page-title: 48px;
+        --fs-section-title: 36px;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-surface font-sans text-ink antialiased;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--color-accent) 60%, transparent);
+        color: var(--color-ink);
+    }
+
+    [x-cloak], [hidden] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .container-site {
+        @apply mx-auto max-w-7xl px-6;
+    }
+
+    .kicker {
+        @apply mb-3 block text-10 font-bold uppercase tracking-widest text-primary;
+    }
+
+    /* Heading sizes come from the admin; on small screens they shrink with the viewport. */
+    .hero-title {
+        @apply font-serif leading-[1.02] font-bold tracking-[-0.03em] text-ink;
+        font-size: min(var(--fs-hero), max(2rem, 9vw));
+    }
+
+    .hero-title em,
+    .hero-title i {
+        @apply font-medium text-muted italic;
+    }
+
+    /*
+     * Short rich text written in the admin editor (home banner, page boxes, presentation).
+     * The editor separates paragraphs with <div><br></div>, so only <p>, lists and headings get margins.
+     */
+    .rich-text {
+        @apply leading-relaxed;
+    }
+
+    .rich-text p + p,
+    .rich-text ul,
+    .rich-text ol,
+    .rich-text h2,
+    .rich-text h3,
+    .rich-text blockquote {
+        @apply mt-4;
+    }
+
+    .rich-text ul {
+        @apply list-disc space-y-1.5 pl-5 marker:text-ink;
+    }
+
+    .rich-text ol {
+        @apply list-decimal space-y-1.5 pl-5;
+    }
+
+    .rich-text a {
+        @apply text-ink underline decoration-ink/50 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary;
+    }
+
+    .rich-text strong {
+        @apply font-bold text-ink;
+    }
+
+    .rich-text h1,
+    .rich-text h2 {
+        @apply text-xl font-bold text-ink;
+    }
+
+    .rich-text blockquote {
+        @apply border-l-4 border-primary pl-4 italic;
+    }
+
+    .page-title {
+        @apply font-serif leading-tight font-bold text-ink;
+        font-size: min(var(--fs-page-title), max(1.75rem, 8vw));
+    }
+
+    .section-title {
+        @apply font-serif leading-tight font-semibold text-ink;
+        font-size: min(var(--fs-section-title), max(1.5rem, 6.5vw));
+    }
+
+    .card {
+        @apply rounded-lg border border-line bg-card shadow-sm;
+    }
+
+    .card-label {
+        @apply text-10 font-extrabold uppercase tracking-widest text-muted;
+    }
+
+    .link-more {
+        @apply text-10 font-bold uppercase tracking-wider text-primary hover:underline;
+    }
+
+    .focus-ring {
+        @apply outline-none focus-visible:ring-2 focus-visible:ring-primary;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-sm px-6 py-3 text-11 font-bold uppercase tracking-widest transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-on-primary hover:bg-primary-dark;
+    }
+
+    .btn-outline {
+        @apply border border-line bg-card text-ink hover:border-primary hover:text-primary;
+    }
+
+    .field-label {
+        @apply mb-2 block text-11 font-bold uppercase tracking-wider text-ink;
+    }
+
+    .field-input {
+        @apply w-full rounded-sm border border-line bg-card px-4 py-3 text-13 font-medium text-ink focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none;
+    }
+
+    .field-error {
+        @apply mt-1 text-xs font-semibold text-highlight;
+    }
+
+    .nav-link {
+        @apply relative rounded-sm px-1 py-0.5 text-13 font-bold uppercase tracking-wider text-ink transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary;
+    }
+
+    .nav-link::after {
+        content: "";
+        @apply absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-primary transition-transform duration-300;
+        transition-timing-function: var(--ease-spring);
+    }
+
+    .nav-link:hover::after,
+    .nav-link[aria-current="page"]::after {
+        @apply scale-x-100;
+    }
+
+    .nav-link[aria-current="page"] {
+        @apply text-primary;
+    }
+
+    .prose-site {
+        @apply prose max-w-none prose-headings:font-serif prose-h2:text-2xl prose-p:text-15 prose-p:leading-relaxed prose-li:text-15;
+        /* Typography plugin colors mapped to the theme */
+        --tw-prose-body: var(--color-muted);
+        --tw-prose-headings: var(--color-ink);
+        --tw-prose-lead: var(--color-muted);
+        --tw-prose-links: var(--color-primary);
+        --tw-prose-bold: var(--color-ink);
+        --tw-prose-counters: var(--color-muted);
+        --tw-prose-bullets: var(--color-line);
+        --tw-prose-hr: var(--color-line);
+        --tw-prose-quotes: var(--color-ink);
+        --tw-prose-quote-borders: var(--color-primary);
+        --tw-prose-captions: var(--color-muted);
+        --tw-prose-code: var(--color-ink);
+        --tw-prose-th-borders: var(--color-line);
+        --tw-prose-td-borders: var(--color-line);
+    }
+
+    .prose-site blockquote {
+        @apply my-8 border-l-4 border-primary bg-surface/50 py-2 pl-6 font-serif text-lg text-ink italic;
+    }
+}
+
+/*
+ * Reveal-on-scroll animations, driven by the "reveal" Stimulus controller.
+ * Scoped to html.js so the content stays visible if JavaScript is unavailable.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .js [data-reveal] {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+            opacity 0.7s ease var(--reveal-delay, 0s),
+            transform 0.9s var(--ease-spring) var(--reveal-delay, 0s),
+            box-shadow 0.3s ease;
+    }
+
+    .js [data-reveal="zoom"] {
+        transform: scale(0.95) rotate(-2deg);
+    }
+
+    .js [data-reveal="left"] {
+        transform: translateX(-20px);
+    }
+
+    .js [data-reveal="right"] {
+        transform: translateX(20px);
+    }
+
+    .js [data-reveal].is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    .lift {
+        transition: transform 0.4s var(--ease-spring), box-shadow 0.3s ease;
+    }
+
+    .js .lift.is-visible:hover,
+    .lift:hover {
+        transform: translateY(-8px);
+        transition-delay: 0s;
+    }
+}
+
+/* Flash messages fade out on their own */
+.flash-toast {
+    animation: flash-out 0.4s ease 6s forwards;
+}
+
+@keyframes flash-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+    }
+}
+
+.topbar {
+    transition: height 0.35s var(--ease-spring), opacity 0.25s ease;
+}
+
+.is-scrolled .topbar {
+    height: 0;
+    opacity: 0;
+}
+
+@media print {
+    header, footer, .no-print {
+        display: none !important;
+    }
 }

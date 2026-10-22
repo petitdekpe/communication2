@@ -1,0 +1,68 @@
+{% set s = site() %}
+{% set flink = 'transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary' %}
+{% set columns = [
+    {title: 'Le ministère', links: ministry_menu()|map(link => {label: link.label, url: path(link.route)})},
+    {title: 'Notre action', links: [
+        {label: 'Nos actions', url: path('app_actions')},
+        {label: "Domaines d'intervention", url: path('app_domains')},
+        {label: 'Programmes et projets', url: path('app_projects')},
+        {label: 'Secteur des médias', url: path('app_media_sector')},
+        {label: 'Actualités', url: path('app_news')},
+        {label: 'Textes et documents', url: path('app_documents')},
+        {label: 'Agenda', url: path('app_agenda')},
+    ]},
+    {title: 'Services publics', links: [
+        {label: 'Espace presse', url: path('app_press')},
+        {label: "Demande d'accréditation", url: path('app_accreditation')},
+        {label: 'Médiathèque', url: path('app_mediatheque')},
+        {label: 'Consultations publiques', url: path('app_contact', {objet: 'consultation'})},
+        {label: 'Contact', url: path('app_contact')},
+    ]},
+    {title: 'Portails connexes', links: [
+        {label: 'Gouvernement de la République', url: 'https://www.gouv.bj', external: true},
+        {label: 'Présidence de la République', url: 'https://presidence.bj', external: true},
+        {label: 'Services Publics (e-services)', url: 'https://service-public.bj', external: true},
+        {label: 'HAAC Bénin', url: 'https://haac.bj', external: true},
+    ]},
+] %}
+
+<footer class="border-t border-line bg-card pt-16 pb-8">
+    <div class="container-site mb-16 grid gap-12 md:grid-cols-2 lg:grid-cols-5">
+        <div class="flex flex-col gap-6 lg:col-span-1">
+            <a href="{{ path('app_home') }}" class="w-fit">
+                <img src="{{ asset('logo-mcm.png') }}" alt="{{ s.siteName }}" class="h-14 w-auto" loading="lazy" width="210" height="56">
+            </a>
+            {% if s.footerTagline %}<p class="text-sm text-muted">{{ s.footerTagline }}</p>{% endif %}
+            {% if s.facebookUrl or s.xUrl or s.youtubeUrl %}
+                <div class="flex gap-3 text-10 font-bold uppercase tracking-widest">
+                    {% if s.facebookUrl %}<a href="{{ s.facebookUrl }}" class="{{ flink }} text-muted" target="_blank" rel="noopener">Facebook</a>{% endif %}
+                    {% if s.xUrl %}<a href="{{ s.xUrl }}" class="{{ flink }} text-muted" target="_blank" rel="noopener">X</a>{% endif %}
+                    {% if s.youtubeUrl %}<a href="{{ s.youtubeUrl }}" class="{{ flink }} text-muted" target="_blank" rel="noopener">YouTube</a>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% for column in columns %}
+            <div>
+                <h2 class="mb-6 text-10 font-extrabold uppercase tracking-tighter text-muted">{{ column.title }}</h2>
+                <ul class="flex flex-col gap-3 text-13 font-medium text-muted">
+                    {% for link in column.links %}
+                        <li>
+                            <a href="{{ link.url }}" class="{{ flink }}" {% if link.external ?? false %}target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="container-site flex flex-col items-center justify-between gap-4 border-t border-line pt-8 text-center text-10 font-bold uppercase tracking-widest text-muted md:flex-row md:text-left">
+        <p>© {{ 'now'|date('Y') }} République du Bénin.</p>
+        <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-primary">
+            <a href="{{ path('app_page', {slug: 'mentions-legales'}) }}" class="transition-colors hover:text-ink">Mentions légales</a>
+            <a href="{{ path('app_page', {slug: 'donnees-personnelles'}) }}" class="transition-colors hover:text-ink">Données personnelles</a>
+            <a href="{{ path('app_sitemap') }}" class="transition-colors hover:text-ink">Plan du site</a>
+            <a href="{{ path('app_page', {slug: 'accessibilite'}) }}" class="transition-colors hover:text-ink">Accessibilité : Totalement conforme</a>
+        </div>
+    </div>
+</footer>

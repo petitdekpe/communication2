@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+{% block meta_description %}{{ article.excerpt|default(article.title)|u.truncate(155, '…') }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if article.image %}<meta property="og:image" content="{{ absolute_url(upload(article.image, 'articles')) }}">{% else %}{{ parent() }}{% endif %}{% endblock %}
+
+{% block body %}
+    <div class="mx-auto max-w-4xl px-6 pt-32 pb-16 md:pt-36">
+        {{ include('partials/_breadcrumb.html.twig', {items: [
+            {label: 'Actualités', url: path('app_news')},
+            {label: article.category, url: path('app_news', {categorie: article.category})},
+            {label: article.title|u.truncate(40, '…')},
+        ]}) }}
+
+        <article class="mt-8">
+            <header class="mb-10" data-reveal>
+                <div class="mb-6 flex flex-wrap items-center gap-3">
+                    <span class="rounded-sm bg-highlight px-3 py-1 text-10 font-extrabold uppercase tracking-widest text-on-highlight">{{ article.category }}</span>
+                    <time datetime="{{ article.publishedAt|date('c') }}" class="flex items-center gap-1.5 text-11 font-bold uppercase tracking-wider text-muted">
+                        {{ icon('calendar', 14) }} {{ article.publishedAt|format_datetime(pattern: 'd MMMM yyyy')|title }}
+                    </time>
+                </div>
+                <h1 class="page-title mb-6">{{ article.title }}</h1>
+                {% if article.excerpt %}<p class="text-lg leading-relaxed font-medium text-muted md:text-xl">{{ article.excerpt }}</p>{% endif %}
+            </header>
+
+            {% if article.image %}
+                <figure class="mb-10" data-reveal>
+                    <img src="{{ upload(article.image, 'articles') }}" alt="{{ article.imageCaption|default(article.title) }}" class="h-[260px] w-full rounded-lg object-cover shadow-sm md:h-[400px]">
+                    {% if article.imageCaption %}<figcaption class="mt-3 border-l-2 border-line pl-3 text-11 text-muted italic">{{ article.imageCaption }}</figcaption>{% endif %}
+                </figure>
+            {% endif %}
+
+            <div class="flex flex-col items-start gap-12 md:flex-row">
+                <aside class="no-print flex w-full shrink-0 flex-row gap-2 md:sticky md:top-28 md:w-48 md:flex-col" data-controller="share" data-share-title-value="{{ article.title }}">
+                    <button type="button" class="flex flex-1 items-center justify-center gap-3 rounded-sm border border-line bg-card p-3 text-11 font-bold uppercase tracking-wider transition-colors outline-none hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary md:justify-start" data-action="share#share">
+                        {{ icon('share-2', 16) }} <span data-share-target="label">Partager</span>
+                    </button>
+                    <button type="button" class="flex flex-1 items-center justify-center gap-3 rounded-sm border border-line bg-card p-3 text-11 font-bold uppercase tracking-wider transition-colors outline-none hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary md:justify-start" data-action="share#print">
+                        {{ icon('printer', 16) }} Imprimer
+                    </button>
+                </aside>
+
+                <div class="prose-site flex-1 prose-p:text-16">
+                    {{ (article.content ?? '')|sanitize_html }}
+                </div>
+            </div>
+
+            {% if article.documents is not empty %}
+                <hr class="my-12 border-line">
+                <div class="rounded-lg border border-line bg-surface p-6 md:p-8">
+                    <h2 class="mb-6 flex items-center gap-2 text-13 font-extrabold uppercase tracking-widest text-ink">
+                        <span class="text-primary">{{ icon('file-text', 18) }}</span> Documents associés à télécharger
+                    </h2>
+                    <div class="grid gap-3">
+                        {% for document in article.documents|filter(d => d.isPublished and d.file) %}
+                            <a href="{{ upload(document.file, 'documents') }}" download class="group flex items-center justify-between rounded-sm border border-line bg-card p-4 transition-colors hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded bg-highlight/10 text-10 font-black uppercase text-highlight">PDF</div>
+                                    <div>
+                                        <span class="block text-13 font-bold text-ink transition-colors group-hover:text-primary">{{ document.title }}</span>
+                                        <span class="block text-11 font-medium text-muted">{{ document.fileSize ? document.fileSize|file_size ~ ' • ' }}{{ document.publishedAt|format_datetime(pattern: 'dd MMM yyyy') }}</span>
+                                    </div>
+                                </div>
+                                <span class="text-muted transition-colors group-hover:text-primary">{{ icon('download', 18) }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </article>
+    </div>
+
+    {% if related %}
+        <section class="container-site border-t border-line py-16 md:py-24 no-print">
+            <h2 class="section-title mb-12">À lire aussi</h2>
+            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {% for item in related %}
+                    {{ include('partials/_news_card.html.twig', {article: item, delay: loop.index0 * 0.1}) }}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{# Three home widgets: recent press releases, official documents, institutional agenda #}
+<section class="container-site py-16 md:py-24">
+    <div class="grid gap-6 md:grid-cols-3">
+        <div class="card flex flex-col p-6" data-reveal>
+            <div class="mb-6 flex items-center justify-between">
+                <h2 class="card-label">Communiqués récents</h2>
+                <a href="{{ path('app_news', {categorie: 'Communiqué'}) }}" class="link-more">Voir tout</a>
+            </div>
+            <div class="flex flex-col gap-4">
+                {% for release in pressReleases %}
+                    <div class="border-b border-surface pb-4 last:border-0 last:pb-0">
+                        <a href="{{ path('app_news_show', {slug: release.slug}) }}" class="mb-1 block text-13 leading-snug font-bold text-ink transition-colors hover:text-primary">{{ release.title }}</a>
+                        <span class="text-10 font-semibold uppercase tracking-wider text-muted">{{ release.publishedAt|ago }}</span>
+                    </div>
+                {% else %}
+                    <p class="text-13 text-muted">Aucun communiqué pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card flex flex-col p-6" data-reveal data-reveal-delay="0.1">
+            <div class="mb-6 flex items-center justify-between">
+                <h2 class="card-label">Documents officiels</h2>
+                <a href="{{ path('app_documents') }}" class="link-more">Rechercher</a>
+            </div>
+            <div class="flex flex-col gap-3">
+                {% for document in latestDocuments %}
+                    <a href="{{ document.file ? upload(document.file, 'documents') : path('app_documents') }}" {% if document.file %}download{% endif %} class="group flex items-center gap-4 rounded-sm border border-line/50 bg-surface p-3 transition-all hover:border-primary">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-highlight/10">
+                            <span class="text-10 font-black text-highlight">PDF</span>
+                        </div>
+                        <div class="flex flex-1 flex-col">
+                            <span class="text-12 font-bold text-ink transition-colors group-hover:text-primary">{{ document.title }}</span>
+                            <span class="text-9 font-bold uppercase tracking-wider text-muted">{{ document.fileSize ? document.fileSize|file_size ~ ' • ' }}{{ document.publishedAt|format_datetime(pattern: 'MMMM yyyy')|capitalize }}</span>
+                        </div>
+                        <span class="text-muted transition-colors group-hover:text-primary">{{ icon('download', 14) }}</span>
+                    </a>
+                {% else %}
+                    <p class="text-13 text-muted">Aucun document publié.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card flex flex-col p-6" data-reveal data-reveal-delay="0.2">
+            <div class="mb-6 flex items-center justify-between">
+                <h2 class="text-10 font-extrabold uppercase tracking-widest text-primary">Agenda institutionnel</h2>
+                <a href="{{ path('app_agenda') }}" class="link-more">Tout voir</a>
+            </div>
+            <div class="flex flex-col gap-4">
+                {% for event in upcomingEvents %}
+                    <a href="{{ path('app_agenda') }}#evenement-{{ event.id }}" class="group -mx-2 flex gap-4 rounded-sm p-2 transition-colors hover:bg-surface">
+                        <div class="flex min-w-[50px] flex-col items-center justify-center border-l-4 border-accent bg-surface px-3 py-2 transition-colors group-hover:bg-card">
+                            <span class="text-14 leading-none font-bold text-ink">{{ event.startAt|date('d') }}</span>
+                            <span class="mt-1 text-9 font-bold uppercase text-muted">{{ event.startAt|format_datetime(pattern: 'MMM')|trim('.') }}</span>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <p class="text-13 leading-snug font-bold text-ink transition-colors group-hover:text-primary">{{ event.title }}</p>
+                            {% if event.location %}<span class="mt-1 text-10 font-semibold text-muted">{{ event.location }}</span>{% endif %}
+                        </div>
+                    </a>
+                {% else %}
+                    <p class="text-13 text-muted">Aucun événement à venir.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
