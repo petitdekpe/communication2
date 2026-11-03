@@ -19,7 +19,7 @@
         </header>
 
         {% if project.image %}
-            <img src="{{ upload(project.image, 'projects') }}" alt="" class="mb-10 h-[260px] w-full rounded-lg object-cover shadow-sm md:h-[400px]" data-reveal>
+            <img src="{{ upload(project.image, 'projects') }}" alt="" class="mb-10 h-[260px] w-full rounded-lg object-cover md:h-[400px]" data-reveal>
         {% endif %}
 
         {% if project.progress is not null or project.impact %}

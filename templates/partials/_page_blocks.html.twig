@@ -1,9 +1,9 @@
 {# Highlighted boxes of a page (PageBlock), two per row. #}
-{% set border = {primary: 'border-t-primary', accent: 'border-t-accent', highlight: 'border-t-highlight', ink: 'border-t-ink', line: 'border-t-line'} %}
+{% set border = {primary: 'border-t-primary', accent: 'border-t-accent', highlight: 'border-t-highlight', line: 'border-t-line'} %}
 {% if blocks is not empty %}
     <div class="mt-12 grid items-start gap-6 md:grid-cols-2">
         {% for block in blocks %}
-            <div class="rounded-xl border border-t-4 border-line bg-card p-8 shadow-sm {{ border[block.color] ?? 'border-t-primary' }}" data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.1 }}">
+            <div class="rounded-xl border border-t-4 border-line bg-card p-8 {{ border[block.color] ?? 'border-t-primary' }}" data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.1 }}">
                 <h2 class="mb-4 text-2xl leading-tight font-bold text-ink md:text-[1.75rem]">{{ block.title }}</h2>
                 <div class="rich-text text-15 text-ink">{{ (block.content ?? '')|sanitize_html }}</div>
             </div>

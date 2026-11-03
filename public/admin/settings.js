@@ -3,15 +3,11 @@
  * palette presets and a live preview of the public site colors.
  */
 (function () {
-    const FIELDS = ['primaryColor', 'accentColor', 'highlightColor', 'inkColor', 'mutedColor', 'surfaceColor', 'cardColor', 'borderColor'];
-    const PREVIEW_VARS = { primaryColor: '--p', accentColor: '--a', highlightColor: '--h', inkColor: '--i', mutedColor: '--m', surfaceColor: '--s', cardColor: '--c', borderColor: '--l' };
+    const FIELDS = ['primaryColor', 'accentColor', 'highlightColor', 'surfaceColor', 'cardColor', 'borderColor'];
+    const PREVIEW_VARS = { primaryColor: '--p', accentColor: '--a', highlightColor: '--h', surfaceColor: '--s', cardColor: '--c', borderColor: '--l' };
 
     const PRESETS = [
-        { name: 'Charte du ministère', colors: ['#162233', '#fcd116', '#e8112d', '#102a2a', '#51605f', '#f8f7f2', '#ffffff', '#d9e2de'] },
-        { name: 'Couleurs officielles du Bénin', colors: ['#008751', '#fcd116', '#e8112d', '#102a2a', '#51605f', '#f8f7f2', '#ffffff', '#d9e2de'] },
-        { name: 'Bleu institutionnel', colors: ['#1d4ed8', '#f59e0b', '#dc2626', '#0f172a', '#475569', '#f8fafc', '#ffffff', '#e2e8f0'] },
-        { name: 'Terre et or', colors: ['#9a3412', '#eab308', '#be123c', '#1c1917', '#57534e', '#faf7f2', '#fffdf8', '#e7e0d6'] },
-        { name: 'Émeraude sobre', colors: ['#047857', '#d4a017', '#b91c1c', '#111827', '#4b5563', '#f3f4f6', '#ffffff', '#e5e7eb'] },
+        { name: 'Charte du ministère', colors: ['#162233', '#fcd116', '#e8112d', '#f8f7f2', '#ffffff', '#d9e2de'] },
     ];
 
     /** "162233", "#162233", "#FFF" -> "#rrggbb"; null when the value is not a hex color. */
@@ -37,7 +33,7 @@
         panel.className = 'mcm-palette';
         panel.innerHTML = `
             <div class="mcm-presets">
-                <span class="mcm-label">Palettes prêtes à l'emploi</span>
+                <span class="mcm-label">Palette prête à l'emploi</span>
                 <div class="mcm-preset-list"></div>
             </div>
             <div class="mcm-label">Aperçu</div>

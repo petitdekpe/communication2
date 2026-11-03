@@ -76,7 +76,7 @@
                 {% set four = missions|length == 4 %}
                 <div class="flex flex-wrap justify-center gap-8">
                     {% for mission in missions %}
-                        <a href="{{ path('app_missions') }}" class="lift group relative flex w-full flex-col items-center md:w-[calc(50%-1rem)] {{ four ? 'lg:w-[calc(25%-1.5rem)]' : 'lg:w-[calc(33.333%-1.334rem)]' }} overflow-hidden rounded-2xl bg-card p-8 text-center outline-none hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-visible:ring-2 focus-visible:ring-primary md:p-10" data-reveal data-reveal-delay="{{ loop.index0 * 0.08 }}">
+                        <a href="{{ path('app_missions') }}" class="lift group relative flex w-full flex-col items-center md:w-[calc(50%-1rem)] {{ four ? 'lg:w-[calc(25%-1.5rem)]' : 'lg:w-[calc(33.333%-1.334rem)]' }} overflow-hidden rounded-2xl bg-card p-8 text-center outline-none focus-visible:ring-2 focus-visible:ring-primary md:p-10" data-reveal data-reveal-delay="{{ loop.index0 * 0.08 }}">
                             <div class="relative z-10 mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-surface text-ink transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary">
                                 {{ icon(mission.icon, 28, '', 1.5) }}
                             </div>
@@ -97,7 +97,7 @@
     {# Consultations #}
     {% if s.consultationTitle %}
         <section class="container-site border-t border-line py-16 md:py-24">
-            <div class="relative overflow-hidden rounded-lg bg-primary text-on-primary shadow-xl" data-reveal>
+            <div class="relative overflow-hidden rounded-lg bg-primary text-on-primary" data-reveal>
                 <div class="absolute top-0 right-0 h-full w-1/2 origin-top-right skew-x-12 transform bg-gradient-to-l from-on-primary/10 to-transparent"></div>
                 <div class="relative z-10 flex flex-col items-center justify-between gap-8 p-8 md:flex-row md:p-12 lg:p-16">
                     <div class="max-w-2xl">

@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Single row holding the editable identity of the site: colors, hero, contact details.
+ * The main color also serves as text color, dark background and secondary text color.
  */
 #[ORM\Entity(repositoryClass: SiteSettingsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -18,8 +19,6 @@ class SiteSettings
         'primaryColor' => '#162233',
         'accentColor' => '#fcd116',
         'highlightColor' => '#e8112d',
-        'inkColor' => '#102a2a',
-        'mutedColor' => '#51605f',
         'surfaceColor' => '#f8f7f2',
         'cardColor' => '#ffffff',
         'borderColor' => '#d9e2de',
@@ -61,14 +60,6 @@ class SiteSettings
     #[ORM\Column(length: 7)]
     #[Assert\Regex(self::HEX, message: 'Couleur hexadécimale attendue (#RRGGBB).')]
     private ?string $highlightColor = self::DEFAULT_COLORS['highlightColor'];
-
-    #[ORM\Column(length: 7)]
-    #[Assert\Regex(self::HEX, message: 'Couleur hexadécimale attendue (#RRGGBB).')]
-    private ?string $inkColor = self::DEFAULT_COLORS['inkColor'];
-
-    #[ORM\Column(length: 7)]
-    #[Assert\Regex(self::HEX, message: 'Couleur hexadécimale attendue (#RRGGBB).')]
-    private ?string $mutedColor = self::DEFAULT_COLORS['mutedColor'];
 
     #[ORM\Column(length: 7)]
     #[Assert\Regex(self::HEX, message: 'Couleur hexadécimale attendue (#RRGGBB).')]
@@ -196,8 +187,6 @@ class SiteSettings
             'primary' => 'primaryColor',
             'accent' => 'accentColor',
             'highlight' => 'highlightColor',
-            'ink' => 'inkColor',
-            'muted' => 'mutedColor',
             'surface' => 'surfaceColor',
             'card' => 'cardColor',
             'line' => 'borderColor',
@@ -219,6 +208,9 @@ class SiteSettings
     public function getThemeVariables(): array
     {
         $colors = $this->getCssVariables();
+        // Text, dark backgrounds and secondary text share the main color: the "ink" and "muted"
+        // names stay available to the templates as aliases of "primary".
+        $colors['ink'] = $colors['muted'] = $colors['primary'];
         $dark = self::relativeLuminance($colors['ink']) < 0.2 ? $colors['ink'] : '#111111';
 
         $variables = [];
@@ -369,30 +361,6 @@ class SiteSettings
     public function setHighlightColor(?string $highlightColor): static
     {
         $this->highlightColor = self::normalizeHex($highlightColor);
-
-        return $this;
-    }
-
-    public function getInkColor(): ?string
-    {
-        return $this->inkColor;
-    }
-
-    public function setInkColor(?string $inkColor): static
-    {
-        $this->inkColor = self::normalizeHex($inkColor);
-
-        return $this;
-    }
-
-    public function getMutedColor(): ?string
-    {
-        return $this->mutedColor;
-    }
-
-    public function setMutedColor(?string $mutedColor): static
-    {
-        $this->mutedColor = self::normalizeHex($mutedColor);
 
         return $this;
     }

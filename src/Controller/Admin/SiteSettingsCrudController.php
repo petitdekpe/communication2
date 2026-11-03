@@ -99,12 +99,10 @@ class SiteSettingsCrudController extends AbstractCrudController
         yield FormField::addTab('Couleurs', 'fa fa-palette')
             ->setHelp('Saisissez les couleurs du site public en code hexadécimal (ex. #162233). La pastille à gauche de chaque champ ouvre un sélecteur. Les modifications sont visibles dès l\'enregistrement.');
         yield FormField::addColumn(6);
-        yield $this->hexField('primaryColor', 'Couleur principale', 'Liens, boutons, bandeau « Consultations », filets.');
+        yield $this->hexField('primaryColor', 'Couleur principale', 'Textes, titres, liens, boutons, barre supérieure, bandeau « Consultations », newsletter, médiathèque, filets.');
         yield $this->hexField('accentColor', "Couleur d'accent", 'Boutons « S\'abonner », « À la une », dates de l\'agenda.');
         yield $this->hexField('highlightColor', 'Couleur de mise en évidence', 'Catégories des actualités, badges « Communiqué ».');
-        yield $this->hexField('inkColor', 'Couleur du texte et des fonds sombres', 'Titres, barre supérieure, newsletter, médiathèque.');
         yield FormField::addColumn(6);
-        yield $this->hexField('mutedColor', 'Texte secondaire', 'Paragraphes, dates, légendes.');
         yield $this->hexField('surfaceColor', 'Fond de page', 'Couleur de fond générale.');
         yield $this->hexField('cardColor', 'Fond des blocs', 'En-tête, pied de page, cartes, formulaires.');
         yield $this->hexField('borderColor', 'Bordures', 'Filets et contours des cartes.');

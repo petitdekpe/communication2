@@ -13,7 +13,7 @@
 
     {{ include('partials/_page_blocks.html.twig', {blocks: page.blocks}) }}
 
-    <a href="{{ path('app_structures') }}" class="group card mt-12 flex items-center gap-5 p-6 transition-all hover:border-primary hover:shadow-md">
+    <a href="{{ path('app_structures') }}" class="group card mt-12 flex items-center gap-5 p-6 transition-all hover:border-primary">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">{{ icon('radio', 20) }}</span>
         <span class="flex-1">
             <span class="block text-13 font-bold uppercase tracking-wider text-ink">Organismes sous tutelle</span>

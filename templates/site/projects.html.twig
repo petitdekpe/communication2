@@ -19,8 +19,8 @@
                 {# A project only gets its own page when details were written for it in the admin. #}
                 {% set has_details = project.description or project.content or project.image %}
                 <li data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.08 }}">
-                    {% if has_details %}<a href="{{ path('app_project_show', {slug: project.slug}) }}" class="group flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6 shadow-sm transition-colors hover:border-primary">
-                    {% else %}<div class="flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6 shadow-sm">{% endif %}
+                    {% if has_details %}<a href="{{ path('app_project_show', {slug: project.slug}) }}" class="group flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6 transition-colors hover:border-primary">
+                    {% else %}<div class="flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6">{% endif %}
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-14 font-bold text-on-ink" aria-hidden="true">{{ loop.index }}</span>
                         <span class="flex-1 text-lg leading-snug font-bold text-ink {{ has_details ? 'transition-colors group-hover:text-primary' }}">{{ project.title }}</span>
                         {% if has_details %}<span class="text-muted transition-colors group-hover:text-primary">{{ icon('arrow-right', 18) }}</span>{% endif %}

@@ -34,7 +34,7 @@ Sans les fixtures, créez un compte avec `php bin/console app:create-user email@
 | Pages | Le ministère, La ministre, mentions légales, données personnelles, accessibilité |
 | Missions, Structures, Secteur des médias, Chiffres clés | Blocs institutionnels |
 | Messages, Accréditations, Abonnés newsletter | Demandes reçues via le site (export CSV des abonnés) |
-| Apparence et couleurs | Les 7 couleurs du site, palettes prêtes à l'emploi avec aperçu, textes de l'accueil, portrait de la ministre, coordonnées |
+| Apparence et couleurs | Les 6 couleurs du site, palette de la charte du ministère avec aperçu, textes de l'accueil, portrait de la ministre, coordonnées |
 | Utilisateurs | Comptes administrateurs et éditeurs (réservé aux administrateurs) |
 
 Les couleurs choisies sont injectées en variables CSS (`--color-primary`, `--color-accent`, …) dans

@@ -16,8 +16,9 @@
     --color-primary: #162233;
     --color-accent: #fcd116;
     --color-highlight: #e8112d;
-    --color-ink: #102a2a;
-    --color-muted: #51605f;
+    /* Text, dark backgrounds and secondary text all use the main color (overridden from the admin). */
+    --color-ink: #162233;
+    --color-muted: #162233;
     --color-surface: #f8f7f2;
     --color-card: #ffffff;
     --color-line: #d9e2de;
@@ -150,7 +151,7 @@
     }
 
     .card {
-        @apply rounded-lg border border-line bg-card shadow-sm;
+        @apply rounded-lg border border-line bg-card;
     }
 
     .card-label {

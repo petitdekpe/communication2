@@ -27,7 +27,7 @@
 
             {% if article.image %}
                 <figure class="mb-10" data-reveal>
-                    <img src="{{ upload(article.image, 'articles') }}" alt="{{ article.imageCaption|default(article.title) }}" class="h-[260px] w-full rounded-lg object-cover shadow-sm md:h-[400px]">
+                    <img src="{{ upload(article.image, 'articles') }}" alt="{{ article.imageCaption|default(article.title) }}" class="h-[260px] w-full rounded-lg object-cover md:h-[400px]">
                     {% if article.imageCaption %}<figcaption class="mt-3 border-l-2 border-line pl-3 text-11 text-muted italic">{{ article.imageCaption }}</figcaption>{% endif %}
                 </figure>
             {% endif %}

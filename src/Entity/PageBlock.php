@@ -18,7 +18,6 @@ class PageBlock
         'Couleur principale' => 'primary',
         "Couleur d'accent" => 'accent',
         'Mise en évidence' => 'highlight',
-        'Texte / fonds sombres' => 'ink',
         'Sans couleur' => 'line',
     ];
 
