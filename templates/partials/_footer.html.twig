@@ -45,10 +45,10 @@
         {% for column in columns %}
             <div>
                 <h2 class="mb-6 text-10 font-extrabold uppercase tracking-tighter text-muted">{{ column.title }}</h2>
-                <ul class="flex flex-col gap-3 text-13 font-medium text-muted">
+                <ul class="flex flex-col text-13 font-medium text-muted md:gap-3">
                     {% for link in column.links %}
                         <li>
-                            <a href="{{ link.url }}" class="{{ flink }}" {% if link.external ?? false %}target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a>
+                            <a href="{{ link.url }}" class="{{ flink }} inline-block py-2 md:py-0" {% if link.external ?? false %}target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a>
                         </li>
                     {% endfor %}
                 </ul>
@@ -58,11 +58,11 @@
 
     <div class="container-site flex flex-col items-center justify-between gap-4 border-t border-line pt-8 text-center text-10 font-bold uppercase tracking-widest text-muted md:flex-row md:text-left">
         <p>© {{ 'now'|date('Y') }} République du Bénin.</p>
-        <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-primary">
-            <a href="{{ path('app_page', {slug: 'mentions-legales'}) }}" class="transition-colors hover:text-ink">Mentions légales</a>
-            <a href="{{ path('app_page', {slug: 'donnees-personnelles'}) }}" class="transition-colors hover:text-ink">Données personnelles</a>
-            <a href="{{ path('app_sitemap') }}" class="transition-colors hover:text-ink">Plan du site</a>
-            <a href="{{ path('app_page', {slug: 'accessibilite'}) }}" class="transition-colors hover:text-ink">Accessibilité : Totalement conforme</a>
+        <div class="flex flex-wrap justify-center gap-x-6 text-primary">
+            <a href="{{ path('app_page', {slug: 'mentions-legales'}) }}" class="py-2 transition-colors hover:text-ink">Mentions légales</a>
+            <a href="{{ path('app_page', {slug: 'donnees-personnelles'}) }}" class="py-2 transition-colors hover:text-ink">Données personnelles</a>
+            <a href="{{ path('app_sitemap') }}" class="py-2 transition-colors hover:text-ink">Plan du site</a>
+            <a href="{{ path('app_page', {slug: 'accessibilite'}) }}" class="py-2 transition-colors hover:text-ink">Accessibilité : Totalement conforme</a>
         </div>
     </div>
 </footer>

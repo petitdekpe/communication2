@@ -130,7 +130,13 @@
     }
 
     .carousel-dot {
-        @apply h-2.5 w-2.5 rounded-full bg-on-ink/50 outline-none transition-all duration-300 hover:bg-on-ink focus-visible:ring-2 focus-visible:ring-accent;
+        @apply relative h-2.5 w-2.5 rounded-full bg-on-ink/50 outline-none transition-all duration-300 hover:bg-on-ink focus-visible:ring-2 focus-visible:ring-accent;
+    }
+
+    /* Invisible extension so the small dots remain easy to tap on a phone. */
+    .carousel-dot::before {
+        content: "";
+        @apply absolute -inset-x-1 -inset-y-3;
     }
 
     .carousel-dot.is-active {
@@ -203,7 +209,7 @@
     }
 
     .link-more {
-        @apply text-10 font-bold uppercase tracking-wider text-primary hover:underline;
+        @apply -my-2 inline-block py-2 text-10 font-bold uppercase tracking-wider text-primary hover:underline;
     }
 
     .focus-ring {

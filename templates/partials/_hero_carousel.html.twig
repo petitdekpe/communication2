@@ -42,7 +42,7 @@
                 <div class="container-site relative z-10 flex h-full flex-col justify-end pb-24 md:pb-28">
                     <span class="kicker !text-accent">{{ loop.first and featured and article.id == featured.id ? 'À la une' : article.category }}</span>
                     <h2 class="slide-title slide-title-article mb-5 max-w-3xl">{{ article.title }}</h2>
-                    <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="group inline-flex items-center gap-2 self-start text-xs font-bold uppercase tracking-widest text-on-ink transition-colors hover:text-accent">
+                    <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="group inline-flex items-center gap-2 self-start py-2 text-xs font-bold uppercase tracking-widest text-on-ink transition-colors hover:text-accent">
                         Lire l'article <span class="transition-transform group-hover:translate-x-1">{{ icon('arrow-right', 16) }}</span>
                     </a>
                 </div>

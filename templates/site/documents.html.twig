@@ -18,16 +18,16 @@
                     <div class="mb-6">
                         <label for="doc-q" class="sr-only">Mots-clés</label>
                         <div class="relative">
-                            <input id="doc-q" type="search" name="q" value="{{ filters.q }}" placeholder="Mots-clés..." class="w-full rounded-sm border border-line bg-surface py-2 pr-3 pl-9 text-13 font-medium focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none">
-                            <span class="absolute top-2.5 left-3 text-muted">{{ icon('search', 14) }}</span>
+                            <input id="doc-q" type="search" name="q" value="{{ filters.q }}" placeholder="Mots-clés..." class="w-full rounded-sm border border-line bg-surface py-3 pr-3 pl-9 text-13 font-medium focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none">
+                            <span class="absolute top-3.5 left-3 text-muted">{{ icon('search', 14) }}</span>
                         </div>
                     </div>
                     <fieldset class="mb-6">
                         <legend class="mb-3 text-10 font-bold uppercase tracking-wider text-muted">Type de document</legend>
                         <div class="flex flex-col gap-2 text-13 font-medium text-ink">
                             {% for type in constant('App\\Entity\\Document::TYPES') %}
-                                <label class="flex cursor-pointer items-center gap-2 hover:text-primary">
-                                    <input type="checkbox" name="type[]" value="{{ type }}" class="accent-primary" {% if type in filters.types %}checked{% endif %} onchange="this.form.requestSubmit()">
+                                <label class="flex cursor-pointer items-center gap-3 py-1.5 hover:text-primary">
+                                    <input type="checkbox" name="type[]" value="{{ type }}" class="h-4 w-4 shrink-0 accent-primary" {% if type in filters.types %}checked{% endif %} onchange="this.form.requestSubmit()">
                                     {{ type }} ({{ typeCounts[type] ?? 0 }})
                                 </label>
                             {% endfor %}
@@ -35,7 +35,7 @@
                     </fieldset>
                     <div class="mb-6">
                         <label for="doc-year" class="mb-3 block text-10 font-bold uppercase tracking-wider text-muted">Année de publication</label>
-                        <select id="doc-year" name="annee" class="w-full rounded-sm border border-line bg-surface px-3 py-2 text-13 font-medium focus:ring-2 focus:ring-primary focus:outline-none" onchange="this.form.requestSubmit()">
+                        <select id="doc-year" name="annee" class="w-full rounded-sm border border-line bg-surface px-3 py-3 text-13 font-medium focus:ring-2 focus:ring-primary focus:outline-none" onchange="this.form.requestSubmit()">
                             <option value="">Toutes les années</option>
                             {% for year in years %}
                                 <option value="{{ year }}" {% if filters.year == year %}selected{% endif %}>{{ year }}</option>
