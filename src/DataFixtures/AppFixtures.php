@@ -187,7 +187,6 @@ class AppFixtures extends Fixture
         $structures = [
             ['Office de Radiodiffusion et Télévision du Bénin', 'ORTB', "Service public de l'audiovisuel béninois opérant la télévision nationale et un réseau de radiodiffusion sur l'ensemble du territoire.", "Route de l'Aéroport, Cotonou", '+229 21 30 10 96', 'contact@ortb.bj', 'https://ortb.bj'],
             ['Agence Bénin Presse', 'ABP', "Agence de presse d'État chargée de collecter, traiter et diffuser l'information crédible et authentifiée sur tout le territoire national.", 'Quartier Haie-Vive, Cotonou', '+229 21 30 04 00', 'contact@abp.bj', 'https://abp.bj'],
-            ["Fonds d'Appui à la Production Audiovisuelle", 'FAPA', "Structure de financement gouvernementale dédiée à l'accompagnement, la modernisation et la numérisation des entreprises de presse.", 'Avenue Jean-Paul II, Cotonou', '+229 21 31 55 55', 'contact@fapa.bj', null],
             ["Office National d'Imprimerie et de Presse", 'ONIP', "Éditeur du quotidien national d'information « La Nation » et imprimeur officiel des documents et publications de l'État béninois.", 'Cotonou', '+229 21 30 02 02', 'contact@onip.bj', 'https://lanation.bj'],
         ];
         foreach ($structures as $i => [$name, $acronym, $description, $address, $phone, $email, $website]) {

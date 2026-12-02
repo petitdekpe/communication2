@@ -1,20 +1,22 @@
 {# article: Article, delay: float #}
-<article class="group relative flex flex-col rounded-2xl bg-card/50 p-5 transition-colors duration-500 outline-none focus-within:ring-2 focus-within:ring-primary hover:bg-card" data-reveal data-reveal-delay="{{ delay|default(0) }}">
-    <div class="-mx-5 -mt-5 mb-6 aspect-[16/10] overflow-hidden rounded-xl bg-surface">
+<article class="group relative flex flex-col" data-reveal data-reveal-delay="{{ delay|default(0) }}">
+    {# Title over the photo, at the bottom, so that it never covers the faces. #}
+    <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-ink">
         {% if article.image %}
-            <img src="{{ upload(article.image, 'articles') }}" alt="" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+            <img src="{{ upload(article.image, 'articles') }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-105" loading="lazy">
         {% else %}
-            <div class="flex h-full w-full items-center justify-center bg-surface">
-                <img src="{{ asset('favic-mcm.png') }}" alt="" class="h-20 w-auto opacity-30">
-            </div>
+            <img src="{{ asset('favic-mcm.png') }}" alt="" class="absolute top-6 left-1/2 h-16 w-auto -translate-x-1/2 opacity-30">
         {% endif %}
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/55 via-55% to-transparent to-85%"></div>
+        <div class="absolute inset-x-0 bottom-0 p-5">
+            <div class="mb-2 flex items-center gap-3">
+                <span class="rounded-sm bg-highlight px-2 py-0.5 text-10 font-extrabold uppercase tracking-wider text-on-highlight">{{ article.category }}</span>
+                <time datetime="{{ article.publishedAt|date('Y-m-d') }}" class="text-10 font-bold uppercase tracking-wider text-on-ink/90">{{ article.publishedAt|format_datetime(pattern: 'dd MMM yyyy') }}</time>
+            </div>
+            <h3 class="font-serif text-base leading-snug font-bold text-on-ink md:text-lg">
+                <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="outline-none before:absolute before:inset-0 focus-visible:before:ring-2 focus-visible:before:ring-accent">{{ article.title }}</a>
+            </h3>
+        </div>
     </div>
-    <div class="mb-3 flex items-center gap-3">
-        <span class="text-10 font-extrabold uppercase tracking-tighter text-highlight">{{ article.category }}</span>
-        <time datetime="{{ article.publishedAt|date('Y-m-d') }}" class="text-10 uppercase tracking-wider text-muted">{{ article.publishedAt|format_datetime(pattern: 'dd MMM yyyy') }}</time>
-    </div>
-    <h3 class="mb-3 font-serif text-xl leading-snug font-bold text-ink transition-colors group-hover:text-primary">
-        <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="outline-none before:absolute before:inset-0">{{ article.title }}</a>
-    </h3>
-    {% if article.excerpt %}<p class="mb-4 line-clamp-3 text-13 text-muted">{{ article.excerpt }}</p>{% endif %}
+    {% if article.excerpt %}<p class="mt-4 line-clamp-3 text-13 leading-relaxed text-muted">{{ article.excerpt }}</p>{% endif %}
 </article>

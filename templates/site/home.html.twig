@@ -1,47 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Portail institutionnel{% endblock %}
+{% block title %}MCM{% endblock %}
 
 {% block body %}
     {% set s = site() %}
 
-    {# Hero #}
-    <section class="container-site flex flex-col items-center gap-16 pt-[140px] pb-24 md:flex-row md:pt-[200px]">
-        <div class="flex-1" data-reveal>
-            <h1 class="hero-title mb-8">{{ s.heroTitle|inline_html }}</h1>
-            {% if s.heroText|striptags|trim %}
-                <div class="rich-text mb-12 max-w-lg text-lg leading-relaxed font-medium text-muted md:text-xl">{{ (s.heroText ?? '')|sanitize_html }}</div>
-            {% endif %}
-            <div class="flex flex-col items-center gap-6 sm:flex-row">
-                <a href="{{ path('app_news') }}" class="inline-flex w-full items-center justify-center gap-3 rounded-full whitespace-nowrap bg-ink px-8 py-4 text-xs font-extrabold uppercase tracking-widest text-on-ink shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all outline-none hover:scale-105 hover:bg-muted focus-visible:ring-4 focus-visible:ring-ink/20 active:scale-95 sm:w-auto">Dernières actualités</a>
-                <a href="{{ path('app_projects') }}" class="group inline-flex w-full items-center justify-center gap-3 rounded-full whitespace-nowrap bg-transparent px-8 py-4 text-xs font-extrabold uppercase tracking-widest text-ink transition-all outline-none hover:bg-card hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-visible:ring-4 focus-visible:ring-ink/10 sm:w-auto">
-                    <span class="text-primary transition-transform group-hover:scale-110">{{ icon('circle-play', 20) }}</span>
-                    Découvrir les projets
-                </a>
-            </div>
-        </div>
-
-        <div class="relative w-full flex-1" data-reveal="zoom" data-reveal-delay="0.2">
-            <div class="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_20px_60px_rgb(0,0,0,0.15)] md:aspect-square">
-                {% set hero_image = s.heroImage ? upload(s.heroImage, 'site') : (featured and featured.image ? upload(featured.image, 'articles') : null) %}
-                {% if hero_image %}
-                    <img src="{{ hero_image }}" alt="{{ featured ? featured.title : s.siteName }}" class="h-full w-full scale-105 object-cover" fetchpriority="high">
-                {% else %}
-                    <div class="h-full w-full bg-ink"></div>
-                {% endif %}
-                <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent"></div>
-                {% if featured %}
-                    <div class="absolute right-10 bottom-10 left-10">
-                        <span class="mb-3 block text-10 font-extrabold uppercase tracking-widest text-accent">À la une</span>
-                        <h2 class="mb-2 font-serif text-2xl leading-tight font-bold text-on-ink md:text-3xl">{{ featured.title }}</h2>
-                        <a href="{{ path('app_news_show', {slug: featured.slug}) }}" class="group mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-on-ink/80 transition-colors hover:text-on-ink">
-                            Lire le dossier <span class="transition-transform group-hover:translate-x-1">{{ icon('arrow-right', 16) }}</span>
-                        </a>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-    </section>
+    {# Hero: full-width carousel #}
+    {{ include('partials/_hero_carousel.html.twig', {s: s, featured: featured, articles: latestArticles}) }}
 
     {{ include('partials/_widgets.html.twig') }}
 
@@ -105,7 +70,7 @@
                             <div class="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent">{{ icon('message-square', 16) }}</div>
                             <span class="text-10 font-bold uppercase tracking-widest text-accent">Consultations et dialogue</span>
                         </div>
-                        <h2 class="mb-4 font-serif text-3xl font-semibold md:text-4xl">{{ s.consultationTitle }}</h2>
+                        <h2 class="mb-4 font-serif text-2xl font-semibold md:text-3xl">{{ s.consultationTitle }}</h2>
                         {% if s.consultationText %}<p class="max-w-xl text-15 text-on-primary/80">{{ s.consultationText }}</p>{% endif %}
                     </div>
                     <div class="flex w-full shrink-0 flex-col gap-4 md:w-auto">

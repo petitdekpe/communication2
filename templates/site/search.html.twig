@@ -17,7 +17,7 @@
             <p class="card-label mb-8">{{ total }} résultat{{ total > 1 ? 's' }} pour « {{ terms }} »</p>
 
             {% if results.articles %}
-                <h2 class="section-title mb-6 !text-2xl">Actualités</h2>
+                <h2 class="section-title mb-6 !text-xl">Actualités</h2>
                 <div class="mb-12 flex flex-col gap-3">
                     {% for article in results.articles %}
                         <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="group card p-5 transition-colors hover:border-primary">
@@ -31,7 +31,7 @@
             {% endif %}
 
             {% if results.documents %}
-                <h2 class="section-title mb-6 !text-2xl">Documents</h2>
+                <h2 class="section-title mb-6 !text-xl">Documents</h2>
                 <div class="card mb-12 flex flex-col gap-2 p-2">
                     {% for document in results.documents %}
                         {{ include('partials/_document_row.html.twig', {document: document}) }}
@@ -40,7 +40,7 @@
             {% endif %}
 
             {% if results.events %}
-                <h2 class="section-title mb-6 !text-2xl">Agenda</h2>
+                <h2 class="section-title mb-6 !text-xl">Agenda</h2>
                 <div class="flex flex-col gap-3">
                     {% for event in results.events %}
                         <a href="{{ path('app_agenda') }}#evenement-{{ event.id }}" class="group card flex items-center gap-5 p-5 transition-colors hover:border-primary">

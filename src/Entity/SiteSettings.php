@@ -27,9 +27,9 @@ class SiteSettings
     /** Font sizes: text scale in %, headings in px (desktop size, reduced on small screens). */
     public const DEFAULT_SIZES = [
         'fontScale' => 100,
-        'heroTitleSize' => 64,
-        'pageTitleSize' => 48,
-        'sectionTitleSize' => 36,
+        'heroTitleSize' => 44,
+        'pageTitleSize' => 34,
+        'sectionTitleSize' => 26,
     ];
 
     private const HEX = '/^#[0-9a-fA-F]{6}$/';
@@ -74,17 +74,17 @@ class SiteSettings
     #[Assert\Range(min: 80, max: 130, notInRangeMessage: 'Entre {{ min }} % et {{ max }} %.')]
     private ?int $fontScale = self::DEFAULT_SIZES['fontScale'];
 
-    #[ORM\Column(options: ['default' => 64])]
+    #[ORM\Column(options: ['default' => 44])]
     #[Assert\NotNull]
     #[Assert\Range(min: 32, max: 96, notInRangeMessage: 'Entre {{ min }} et {{ max }} px.')]
     private ?int $heroTitleSize = self::DEFAULT_SIZES['heroTitleSize'];
 
-    #[ORM\Column(options: ['default' => 48])]
+    #[ORM\Column(options: ['default' => 34])]
     #[Assert\NotNull]
     #[Assert\Range(min: 24, max: 72, notInRangeMessage: 'Entre {{ min }} et {{ max }} px.')]
     private ?int $pageTitleSize = self::DEFAULT_SIZES['pageTitleSize'];
 
-    #[ORM\Column(options: ['default' => 36])]
+    #[ORM\Column(options: ['default' => 26])]
     #[Assert\NotNull]
     #[Assert\Range(min: 20, max: 56, notInRangeMessage: 'Entre {{ min }} et {{ max }} px.')]
     private ?int $sectionTitleSize = self::DEFAULT_SIZES['sectionTitleSize'];

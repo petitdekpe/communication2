@@ -1,7 +1,7 @@
 <section id="newsletter" class="scroll-mt-32 bg-ink py-16 text-on-ink md:py-24">
     <div class="mx-auto max-w-4xl px-6 text-center" data-reveal>
         <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-on-ink/10 text-accent">{{ icon('mail', 28) }}</div>
-        <h2 class="mb-4 font-serif text-3xl font-semibold">La lettre d'information officielle</h2>
+        <h2 class="mb-4 font-serif text-2xl font-semibold">La lettre d'information officielle</h2>
         <p class="mx-auto mb-10 max-w-2xl text-lg text-on-ink/80">Recevez l'essentiel de l'actualité du ministère, les communiqués officiels et l'agenda public directement dans votre boîte de réception.</p>
         <form action="{{ path('app_newsletter') }}" method="post" class="mx-auto flex max-w-xl flex-col gap-4" data-controller="consent" data-turbo="false">
             <input type="hidden" name="_token" value="{{ csrf_token('newsletter') }}">

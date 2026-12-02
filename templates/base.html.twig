@@ -4,7 +4,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}Portail institutionnel{% endblock %} - {{ s.siteName }} - Bénin</title>
+        <title>{{ s.siteName }} - Bénin</title>
         <meta name="description" content="{% block meta_description %}Portail officiel de référence qui informe, oriente, documente et valorise l'action publique.{% endblock %}">
         <meta property="og:title" content="{{ block('title') }} - {{ s.siteName }}">
         <meta property="og:description" content="{{ block('meta_description') }}">
@@ -17,7 +17,9 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,600&display=swap" rel="stylesheet">
-        <script>document.documentElement.classList.add('js');</script>
+        <script>
+            document.documentElement.classList.add("js");
+        </script>
         {% block stylesheets %}{% endblock %}
         <style>{{ theme_css() }}</style>
         {% block javascripts %}

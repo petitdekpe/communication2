@@ -1,0 +1,22 @@
+{#
+    Title banner of an inner page: a photo behind the title, the text at the bottom so that it
+    never covers the faces. Two heading levels: kicker (section) and title, then the lead text.
+    Params: title, kicker?, intro?, image? (public URL; defaults to the home banner photo).
+#}
+{% set kicker = kicker|default(null) ?: site().siteName %}
+{% set banner_image = image|default(null) ?: (site().heroImage ? upload(site().heroImage, 'site') : null) %}
+<div class="relative mt-4 overflow-hidden rounded-xl bg-ink" data-reveal>
+    {% if banner_image %}
+        <img src="{{ banner_image }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%]">
+    {% endif %}
+    <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/55 via-60% to-ink/10"></div>
+    <div class="relative z-10 flex min-h-[190px] flex-col justify-end p-6 md:min-h-[240px] md:p-10">
+        <span class="kicker !text-accent">{{ kicker }}</span>
+        <h1 class="page-title max-w-3xl text-on-ink">{{ title }}</h1>
+    </div>
+</div>
+{% if intro|default(null) %}
+    <p class="mt-6 mb-10 max-w-3xl text-15 leading-relaxed text-muted md:text-base" data-reveal>{{ intro }}</p>
+{% else %}
+    <div class="mb-10"></div>
+{% endif %}

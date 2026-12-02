@@ -103,6 +103,10 @@ final class DefaultPages
         'Accès universel, social et multilingue au service audiovisuel et diversification des plateformes nationales de diffusion',
     ];
 
+    /** Technical directions listed on the "Organisation" page (to be checked against the ministry's AOF). */
+    public const ORGANISATION_DIRECTIONS = '<ul><li>Direction de Développement des Médias</li>'
+        .'<li>Direction de l\'Information et de la Communication</li></ul>';
+
     public const PAGES = [
         'missions' => [
             'title' => 'Missions et attributions',
@@ -122,11 +126,7 @@ final class DefaultPages
                 .'<h2>Le Secrétariat général</h2>'
                 .'<p>Le Secrétaire général assure la coordination administrative et technique des services, le suivi des dossiers et la continuité de l\'action du ministère.</p>'
                 .'<h2>Les directions techniques</h2>'
-                .'<ul><li>Direction des Médias et de la Régulation</li>'
-                .'<li>Direction de la Communication gouvernementale</li>'
-                .'<li>Direction de la Transformation numérique des médias</li>'
-                .'<li>Direction de la Programmation et de la Prospective</li>'
-                .'<li>Direction de l\'Administration et des Finances</li></ul>'
+                .self::ORGANISATION_DIRECTIONS
                 .'<h2>Les services déconcentrés</h2>'
                 .'<p>Des correspondants départementaux relaient l\'action du ministère sur l\'ensemble du territoire et accompagnent les médias de proximité.</p>',
         ],

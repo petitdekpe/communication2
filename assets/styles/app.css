@@ -55,9 +55,9 @@
 @layer base {
     :root {
         --font-scale: 1;
-        --fs-hero: 64px;
-        --fs-page-title: 48px;
-        --fs-section-title: 36px;
+        --fs-hero: 44px;
+        --fs-page-title: 34px;
+        --fs-section-title: 26px;
     }
 
     html {
@@ -76,6 +76,27 @@
     [x-cloak], [hidden] {
         display: none !important;
     }
+
+    /* Running text is justified; hyphenation (lang="fr") keeps the word spacing even on narrow screens. */
+    p,
+    .rich-text,
+    .prose-site li {
+        text-align: justify;
+        hyphens: auto;
+        -webkit-hyphens: auto;
+    }
+
+    .text-center p,
+    p.text-center,
+    footer p,
+    header p {
+        text-align: left;
+    }
+
+    .text-center p,
+    p.text-center {
+        text-align: center;
+    }
 }
 
 @layer components {
@@ -90,7 +111,30 @@
     /* Heading sizes come from the admin; on small screens they shrink with the viewport. */
     .hero-title {
         @apply font-serif leading-[1.02] font-bold tracking-[-0.03em] text-ink;
-        font-size: min(var(--fs-hero), max(2rem, 9vw));
+        font-size: min(var(--fs-hero), max(1.75rem, 8vw));
+    }
+
+    /* Title laid over a photo: white text, sits at the bottom of the picture. */
+    .slide-title {
+        @apply font-serif leading-[1.1] font-bold tracking-tight text-on-ink;
+        font-size: min(var(--fs-hero), max(1.75rem, 7.5vw));
+    }
+
+    .slide-title em,
+    .slide-title i {
+        @apply font-medium text-accent italic;
+    }
+
+    .slide-title-article {
+        font-size: min(calc(var(--fs-hero) * 0.7), max(1.375rem, 6vw));
+    }
+
+    .carousel-dot {
+        @apply h-2.5 w-2.5 rounded-full bg-on-ink/50 outline-none transition-all duration-300 hover:bg-on-ink focus-visible:ring-2 focus-visible:ring-accent;
+    }
+
+    .carousel-dot.is-active {
+        @apply w-8 bg-accent;
     }
 
     .hero-title em,
@@ -133,7 +177,7 @@
 
     .rich-text h1,
     .rich-text h2 {
-        @apply text-xl font-bold text-ink;
+        @apply text-lg font-bold text-ink;
     }
 
     .rich-text blockquote {
@@ -142,12 +186,12 @@
 
     .page-title {
         @apply font-serif leading-tight font-bold text-ink;
-        font-size: min(var(--fs-page-title), max(1.75rem, 8vw));
+        font-size: min(var(--fs-page-title), max(1.5rem, 7vw));
     }
 
     .section-title {
         @apply font-serif leading-tight font-semibold text-ink;
-        font-size: min(var(--fs-section-title), max(1.5rem, 6.5vw));
+        font-size: min(var(--fs-section-title), max(1.25rem, 5.5vw));
     }
 
     .card {
@@ -210,7 +254,7 @@
     }
 
     .prose-site {
-        @apply prose max-w-none prose-headings:font-serif prose-h2:text-2xl prose-p:text-15 prose-p:leading-relaxed prose-li:text-15;
+        @apply prose max-w-none prose-headings:font-serif prose-h2:text-xl prose-h3:text-lg prose-p:text-15 prose-p:leading-relaxed prose-li:text-15;
         /* Typography plugin colors mapped to the theme */
         --tw-prose-body: var(--color-muted);
         --tw-prose-headings: var(--color-ink);

@@ -1,0 +1,72 @@
+{#
+    Full-width hero carousel of the home page.
+    Slide 1 carries the identity of the site (title, text and buttons edited in the admin);
+    the next ones are the featured article and the latest articles that have a photo.
+    Texts sit at the bottom of the photo so that they never cover the faces.
+    Expects: s (SiteSettings), featured (?Article), articles (list of Article).
+#}
+{% set hero_image = s.heroImage ? upload(s.heroImage, 'site') : (featured and featured.image ? upload(featured.image, 'articles') : null) %}
+{% set article_slides = ([featured]|merge(articles))|filter(a => a and a.image)|slice(0, 4) %}
+{% set total = 1 + article_slides|length %}
+{% set arrow = 'flex h-11 w-11 items-center justify-center rounded-full border border-on-ink/40 bg-ink/40 text-on-ink backdrop-blur transition-colors outline-none hover:bg-on-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-accent' %}
+{% set slide = 'relative h-[calc(100svh-5rem)] max-h-[680px] min-h-[460px] w-full shrink-0 snap-center md:h-[calc(100svh-120px)]' %}
+
+<section class="relative bg-ink pt-20 md:pt-[120px]" data-controller="carousel" aria-roledescription="carrousel" aria-label="À la une"
+         data-action="mouseenter->carousel#stop mouseleave->carousel#start focusin->carousel#stop focusout->carousel#start touchstart->carousel#stop touchend->carousel#start">
+    <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-carousel-target="track">
+
+        {# Slide 1: identity of the site #}
+        <div class="{{ slide }}" data-carousel-target="slide" role="group" aria-roledescription="diapositive" aria-label="1 sur {{ total }}">
+            {% if hero_image %}
+                <img src="{{ hero_image }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%]" fetchpriority="high">
+            {% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-50% to-transparent to-80%"></div>
+            <div class="container-site relative z-10 flex h-full flex-col justify-end pb-24 md:pb-28">
+                <span class="kicker !text-accent">{{ s.siteName }}</span>
+                <h1 class="slide-title mb-4 max-w-3xl">{{ s.heroTitle|inline_html }}</h1>
+                {% if s.heroText|striptags|trim %}
+                    <div class="rich-text mb-6 hidden max-w-2xl text-15 text-on-ink/90 sm:block [&_a]:!text-on-ink [&_strong]:!text-on-ink">{{ (s.heroText ?? '')|sanitize_html }}</div>
+                {% endif %}
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ path('app_news') }}" class="btn bg-accent text-on-accent hover:bg-card">Dernières actualités</a>
+                    <a href="{{ path('app_projects') }}" class="btn border border-on-ink/50 text-on-ink hover:bg-on-ink hover:text-ink">{{ icon('circle-play', 16) }} Découvrir les projets</a>
+                </div>
+            </div>
+        </div>
+
+        {# Next slides: articles #}
+        {% for article in article_slides %}
+            <div class="{{ slide }}" data-carousel-target="slide" role="group" aria-roledescription="diapositive" aria-label="{{ loop.index + 1 }} sur {{ total }}">
+                <img src="{{ upload(article.image, 'articles') }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%]" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-50% to-transparent to-80%"></div>
+                <div class="container-site relative z-10 flex h-full flex-col justify-end pb-24 md:pb-28">
+                    <span class="kicker !text-accent">{{ loop.first and featured and article.id == featured.id ? 'À la une' : article.category }}</span>
+                    <h2 class="slide-title slide-title-article mb-5 max-w-3xl">{{ article.title }}</h2>
+                    <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="group inline-flex items-center gap-2 self-start text-xs font-bold uppercase tracking-widest text-on-ink transition-colors hover:text-accent">
+                        Lire l'article <span class="transition-transform group-hover:translate-x-1">{{ icon('arrow-right', 16) }}</span>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if total > 1 %}
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-6 md:pb-8">
+            <div class="container-site flex items-center justify-between gap-4">
+                <div class="pointer-events-auto flex items-center gap-2">
+                    {% for i in 0..(total - 1) %}
+                        <button type="button" class="carousel-dot" data-carousel-target="dot" data-action="carousel#goTo" data-carousel-index-param="{{ i }}" aria-label="Aller à la diapositive {{ i + 1 }}"></button>
+                    {% endfor %}
+                </div>
+                <div class="pointer-events-auto flex items-center gap-2">
+                    <button type="button" class="{{ arrow }}" data-carousel-target="toggle" data-action="carousel#toggle" aria-label="Mettre en pause le défilement" aria-pressed="false">
+                        <span data-state="pause">{{ icon('pause', 16) }}</span>
+                        <span data-state="play" hidden>{{ icon('play', 16) }}</span>
+                    </button>
+                    <button type="button" class="{{ arrow }} hidden sm:flex" data-action="carousel#previous" aria-label="Diapositive précédente">{{ icon('chevron-left', 20) }}</button>
+                    <button type="button" class="{{ arrow }} hidden sm:flex" data-action="carousel#next" aria-label="Diapositive suivante">{{ icon('chevron-right', 20) }}</button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>
