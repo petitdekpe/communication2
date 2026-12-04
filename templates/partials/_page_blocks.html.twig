@@ -3,7 +3,7 @@
 {% if blocks is not empty %}
     <div class="mt-12 grid items-start gap-6 md:grid-cols-2">
         {% for block in blocks %}
-            <div class="rounded-xl border border-t-4 border-line bg-card p-8 {{ border[block.color] ?? 'border-t-primary' }}" data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.1 }}">
+            <div class="rounded-xl border border-t-4 border-line bg-card p-8 {{ border[block.color] ?? 'border-t-primary' }}">
                 <h2 class="mb-4 text-xl leading-tight font-bold text-ink md:text-2xl">{{ block.title }}</h2>
                 <div class="rich-text text-15 text-ink">{{ (block.content ?? '')|sanitize_html }}</div>
             </div>

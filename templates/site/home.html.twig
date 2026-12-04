@@ -32,7 +32,7 @@
     {% if missions %}
         <section class="py-16 md:py-24">
             <div class="container-site">
-                <div class="mx-auto mb-16 max-w-3xl text-center" data-reveal>
+                <div class="mx-auto mb-16 max-w-3xl text-center">
                     <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Missions &amp; Attributions</span>
                     <h2 class="section-title mb-6">Un ministère au service de l'écosystème de l'information</h2>
                     <p class="text-lg text-muted">Garantir le droit à l'information, accompagner le développement d'une presse libre et responsable, et porter la voix officielle de la République.</p>
@@ -41,12 +41,12 @@
                 {% set four = missions|length == 4 %}
                 <div class="flex flex-wrap justify-center gap-8">
                     {% for mission in missions %}
-                        <a href="{{ path('app_missions') }}" class="lift group relative flex w-full flex-col items-center md:w-[calc(50%-1rem)] {{ four ? 'lg:w-[calc(25%-1.5rem)]' : 'lg:w-[calc(33.333%-1.334rem)]' }} overflow-hidden rounded-2xl bg-card p-8 text-center outline-none focus-visible:ring-2 focus-visible:ring-primary md:p-10" data-reveal data-reveal-delay="{{ loop.index0 * 0.08 }}">
+                        <a href="{{ path('app_missions') }}" class="lift group relative flex w-full flex-col items-center md:w-[calc(50%-1rem)] {{ four ? 'lg:w-[calc(25%-1.5rem)]' : 'lg:w-[calc(33.333%-1.334rem)]' }} overflow-hidden rounded-2xl bg-card p-8 text-center outline-none focus-visible:ring-2 focus-visible:ring-primary md:p-10">
                             <div class="relative z-10 mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-surface text-ink transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-on-primary">
                                 {{ icon(mission.icon, 28, '', 1.5) }}
                             </div>
                             <h3 class="relative z-10 text-15 font-bold uppercase tracking-wider text-ink">{{ mission.title }}</h3>
-                            <div class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100"></div>
+                            <div class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"></div>
                         </a>
                     {% endfor %}
                 </div>
@@ -62,12 +62,10 @@
     {# Consultations #}
     {% if s.consultationTitle %}
         <section class="container-site border-t border-line py-16 md:py-24">
-            <div class="relative overflow-hidden rounded-lg bg-primary text-on-primary" data-reveal>
-                <div class="absolute top-0 right-0 h-full w-1/2 origin-top-right skew-x-12 transform bg-gradient-to-l from-on-primary/10 to-transparent"></div>
+            <div class="relative overflow-hidden rounded-lg bg-primary text-on-primary">
                 <div class="relative z-10 flex flex-col items-center justify-between gap-8 p-8 md:flex-row md:p-12 lg:p-16">
                     <div class="max-w-2xl">
                         <div class="mb-4 flex items-center gap-3">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent">{{ icon('message-square', 16) }}</div>
                             <span class="text-10 font-bold uppercase tracking-widest text-accent">Consultations et dialogue</span>
                         </div>
                         <h2 class="mb-4 font-serif text-2xl font-semibold md:text-3xl">{{ s.consultationTitle }}</h2>

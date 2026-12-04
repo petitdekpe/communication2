@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Formulaires publics : limite par adresse IP pour freiner le spam.
+        contact_form:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+        accreditation_form:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+        newsletter_form:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '15 minutes'

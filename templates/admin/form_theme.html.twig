@@ -1,0 +1,80 @@
+{% use 'form_div_layout.html.twig' %}
+
+{# Row: label, widget, help, errors. #}
+{% block form_row -%}
+    <div class="adm-field{{ not valid ? ' has-error' }}">
+        {{- form_label(form) -}}
+        {{- form_widget(form) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row %}
+
+{# Yes / no: a switch. #}
+{% block checkbox_row -%}
+    <div class="adm-field adm-field-switch{{ not valid ? ' has-error' }}">
+        <label class="adm-switch-label" for="{{ id }}">
+            {{- form_widget(form, {attr: {class: 'adm-switch-input'}}) -}}
+            <span class="adm-switch-track" aria-hidden="true"></span>
+            <span class="adm-switch-text">{{ label }}</span>
+        </label>
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_row %}
+
+{% block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- if required -%}{%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' required')|trim}) -%}{%- endif -%}
+        <label{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}{% if id %} for="{{ id }}"{% endif %}>{{ label }}</label>
+    {%- endif -%}
+{%- endblock form_label %}
+
+{% block form_help -%}
+    {%- if help is not empty -%}
+        <p class="adm-help" id="{{ id }}_help">{{ help }}</p>
+    {%- endif -%}
+{%- endblock form_help %}
+
+{% block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="adm-errors">{% for error in errors %}<li>{{ error.message }}</li>{% endfor %}</ul>
+    {%- endif -%}
+{%- endblock form_errors %}
+
+{# Several choices: a list of checkboxes. #}
+{% block choice_widget_expanded -%}
+    <div {{ block('widget_container_attributes') }} class="adm-checks">
+        {%- for child in form %}
+            <div class="adm-check">
+                {{- form_widget(child) -}}
+                {{- form_label(child, null, {translation_domain: choice_translation_domain}) -}}
+            </div>
+        {% endfor -%}
+    </div>
+{%- endblock choice_widget_expanded %}
+
+{% block file_widget -%}
+    {{- block('form_widget_simple') -}}
+{%- endblock file_widget %}
+
+{# Embedded entities (page boxes): rows that can be added and removed. #}
+{% block collection_widget -%}
+    {%- if prototype is defined and not prototype.rendered -%}
+        {%- set attr = attr|merge({'data-prototype': form_row(prototype), 'data-index': form|length, 'data-collection': '1'}) -%}
+    {%- endif -%}
+    {{- block('form_widget') -}}
+    <button type="button" class="adm-btn adm-btn-soft" data-collection-add>{{ adm_icon('plus', 16) }} Ajouter un encadré</button>
+{%- endblock collection_widget %}
+
+{% block page_block_row -%}
+    <div class="adm-block" data-collection-item>
+        <button type="button" class="adm-block-remove" data-collection-remove aria-label="Supprimer cet encadré" title="Supprimer cet encadré">{{ adm_icon('trash', 16) }}</button>
+        <div class="adm-grid">
+            <div class="adm-col" style="--span:6">{{ form_row(form.title) }}</div>
+            <div class="adm-col" style="--span:4">{{ form_row(form.color) }}</div>
+            <div class="adm-col" style="--span:2">{{ form_row(form.position) }}</div>
+            <div class="adm-col" style="--span:12">{{ form_row(form.content) }}</div>
+        </div>
+    </div>
+{%- endblock page_block_row %}

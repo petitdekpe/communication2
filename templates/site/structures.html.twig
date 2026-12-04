@@ -4,14 +4,14 @@
 {% block meta_description %}Annuaire des organismes, agences et offices relevant du Ministère de la Communication de la République du Bénin.{% endblock %}
 
 {% block section_content %}
-        <div class="mb-10" data-reveal>
+        <div class="mb-10">
             <h1 class="page-title mb-4">Organismes sous tutelle</h1>
             <p class="max-w-3xl text-15 leading-relaxed text-muted md:text-lg">Découvrez les organismes, agences et établissements publics placés sous la tutelle du ministère, chargés de mettre en œuvre la politique de l'État en matière de médias et d'information.</p>
         </div>
 
         <div class="grid gap-8 md:grid-cols-2">
             {% for structure in structures %}
-                <div class="group flex h-full flex-col rounded-lg border border-line bg-card p-6 transition-all hover:border-primary md:p-8" data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.1 }}">
+                <div class="group flex h-full flex-col rounded-lg border border-line bg-card p-6 transition-all hover:border-primary md:p-8">
                     <div class="mb-4 flex items-start justify-between">
                         {% if structure.logo %}
                             <div class="flex h-20 max-w-[220px] items-center">

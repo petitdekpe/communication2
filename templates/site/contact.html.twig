@@ -22,7 +22,7 @@
                 <button type="submit" class="btn btn-primary mt-2">Envoyer le message</button>
             {{ form_end(form) }}
 
-            <div class="h-fit rounded-lg border border-line bg-surface p-8" data-reveal>
+            <div class="h-fit rounded-lg border border-line bg-surface p-8">
                 <h2 class="mb-6 text-13 font-extrabold uppercase tracking-widest text-ink">Coordonnées officielles</h2>
                 <ul class="space-y-4 text-13 font-medium text-muted">
                     {% if s.address %}<li class="flex gap-3"><span class="mt-0.5 shrink-0 text-primary">{{ icon('map-pin', 16) }}</span><span><strong class="text-ink">Adresse :</strong> {{ s.address }}</span></li>{% endif %}

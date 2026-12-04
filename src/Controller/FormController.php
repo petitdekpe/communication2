@@ -12,19 +12,37 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class FormController extends AbstractController
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager)
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly RateLimiterFactory $contactFormLimiter,
+        private readonly RateLimiterFactory $accreditationFormLimiter,
+        private readonly RateLimiterFactory $newsletterFormLimiter,
+    ) {
+    }
+
+    /** Refuse (429) l'envoi d'un formulaire si l'adresse IP a dépassé sa limite. */
+    private function throttle(RateLimiterFactory $factory, Request $request): void
     {
+        if (!$factory->create($request->getClientIp() ?? 'unknown')->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException(900, 'Trop de tentatives, veuillez réessayer dans quelques minutes.');
+        }
     }
 
     #[Route('/contact', name: 'app_contact')]
     public function contact(Request $request): Response
     {
+        if ($request->isMethod('POST')) {
+            $this->throttle($this->contactFormLimiter, $request);
+        }
+
         $message = new ContactMessage();
         if ('consultation' === $request->query->get('objet')) {
             $message->setSubject('Contribution à une consultation publique');
@@ -47,6 +65,10 @@ class FormController extends AbstractController
     #[Route('/presse/accreditation', name: 'app_accreditation')]
     public function accreditation(Request $request): Response
     {
+        if ($request->isMethod('POST')) {
+            $this->throttle($this->accreditationFormLimiter, $request);
+        }
+
         $accreditation = new AccreditationRequest();
         $form = $this->createForm(AccreditationType::class, $accreditation);
         $form->handleRequest($request);
@@ -65,6 +87,8 @@ class FormController extends AbstractController
     #[Route('/newsletter', name: 'app_newsletter', methods: ['POST'])]
     public function newsletter(Request $request, NewsletterSubscriberRepository $subscribers, ValidatorInterface $validator): Response
     {
+        $this->throttle($this->newsletterFormLimiter, $request);
+
         // Only send the visitor back to a page of this site.
         $referer = strtok((string) $request->headers->get('referer'), '#');
         if (!$referer || !str_starts_with($referer, $request->getSchemeAndHttpHost().'/')) {

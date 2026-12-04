@@ -1,7 +1,7 @@
 {# Three home widgets: recent press releases, official documents, institutional agenda #}
 <section class="container-site py-16 md:py-24">
     <div class="grid gap-6 md:grid-cols-3">
-        <div class="card flex flex-col p-6" data-reveal>
+        <div class="card flex flex-col p-6">
             <div class="mb-6 flex items-center justify-between">
                 <h2 class="card-label">Communiqués récents</h2>
                 <a href="{{ path('app_news', {categorie: 'Communiqué'}) }}" class="link-more">Voir tout</a>
@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        <div class="card flex flex-col p-6" data-reveal data-reveal-delay="0.1">
+        <div class="card flex flex-col p-6">
             <div class="mb-6 flex items-center justify-between">
                 <h2 class="card-label">Documents officiels</h2>
                 <a href="{{ path('app_documents') }}" class="link-more">Rechercher</a>
@@ -27,7 +27,7 @@
                 {% for document in latestDocuments %}
                     <a href="{{ document.file ? upload(document.file, 'documents') : path('app_documents') }}" {% if document.file %}download{% endif %} class="group flex items-center gap-4 rounded-sm border border-line/50 bg-surface p-3 transition-all hover:border-primary">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-highlight/10">
-                            <span class="text-10 font-black text-highlight">PDF</span>
+                            <span class="text-10 font-extrabold text-highlight">PDF</span>
                         </div>
                         <div class="flex flex-1 flex-col">
                             <span class="text-12 font-bold text-ink transition-colors group-hover:text-primary">{{ document.title }}</span>
@@ -41,7 +41,7 @@
             </div>
         </div>
 
-        <div class="card flex flex-col p-6" data-reveal data-reveal-delay="0.2">
+        <div class="card flex flex-col p-6">
             <div class="mb-6 flex items-center justify-between">
                 <h2 class="text-10 font-extrabold uppercase tracking-widest text-primary">Agenda institutionnel</h2>
                 <a href="{{ path('app_agenda') }}" class="link-more">Tout voir</a>

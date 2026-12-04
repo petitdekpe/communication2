@@ -1,0 +1,95 @@
+{% extends 'admin/layout.html.twig' %}
+{% form_theme form with ['admin/form_theme.html.twig'] only %}
+
+{% set steps = def.steps(page) %}
+{% set fields = def.formFields(page) %}
+{% set wizard = def.wizard and steps|length > 1 %}
+
+{% macro grid(form, fields, record) %}
+    <div class="adm-grid">
+        {% for f in fields %}
+            {% if f.section %}<h3 class="adm-section">{{ f.section }}</h3>{% endif %}
+            <div class="adm-col" style="--span:{{ f.span }}" data-name="{{ f.name }}">
+                {% if f.type in ['image', 'file'] and record.id %}
+                    {% set current = adm_value(record, f.name) %}
+                    {% if current %}
+                        <div class="adm-current">
+                            {% if f.type == 'image' %}
+                                <img src="{{ upload(current, f.folder) }}" alt="" class="adm-current-img">
+                            {% endif %}
+                            <a href="{{ upload(current, f.folder) }}" target="_blank" rel="noopener">{{ current }}</a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+                {{ form_row(form[f.name]) }}
+                {% if form[f.name ~ '__remove'] is defined %}{{ form_row(form[f.name ~ '__remove']) }}{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{% block title %}{{ def.singleton ? def.titleOrPlural : (page == 'new' ? 'Nouveau : ' ~ def.singular : 'Modifier : ' ~ def.singular) }}{% endblock %}
+
+{% block content %}
+    {{ form_start(form, {attr: {class: 'adm-form', novalidate: 'novalidate', 'data-steps': steps|length ? '1' : '0', 'data-wizard': wizard ? '1' : '0'}}) }}
+        <section class="adm-card adm-formcard">
+            <header class="adm-formhead">
+                <div>
+                    <h1>
+                        {% if def.singleton %}{{ def.titleOrPlural }}
+                        {% elseif page == 'new' %}Nouveau : {{ def.singular }}
+                        {% else %}Modifier « {{ adm_label(record)|u.truncate(70, '…') }} »{% endif %}
+                    </h1>
+                    {% if def.help and page == 'new' %}<p class="adm-intro">{{ def.help }}</p>{% endif %}
+                </div>
+                <div class="adm-actions">
+                    {% if def.publicUrl and page == 'edit' %}
+                        {% set publicUrl = adm_call(def.publicUrl, record) %}
+                        {% if publicUrl %}<a class="adm-btn adm-btn-soft" href="{{ publicUrl }}" target="_blank" rel="noopener">{{ adm_icon('eye', 16) }} Voir sur le site</a>{% endif %}
+                    {% endif %}
+                    <button type="submit" class="adm-btn adm-btn-accent">Enregistrer</button>
+                    {% if not def.singleton %}
+                        <a class="adm-iconbtn" href="{{ path('admin_resource_index', {resource: def.key}) }}" aria-label="Fermer">{{ adm_icon('x', 20) }}</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% if form.vars.errors|length or form.vars.submitted and not form.vars.valid %}
+                <div class="adm-flash is-error" role="alert">{{ adm_icon('triangle-alert', 18) }}<span>Le formulaire contient des erreurs, corrigez les champs signalés.</span></div>
+            {% endif %}
+
+            {% if steps|length %}
+                <nav class="adm-steps" role="tablist">
+                    {% for step in steps %}
+                        <button type="button" role="tab" data-step-tab="{{ loop.index0 }}"{{ loop.first ? ' class="is-active"' }}>{{ step }}</button>
+                    {% endfor %}
+                    {% if wizard %}<button type="button" role="tab" data-step-tab="review">Vérifier</button>{% endif %}
+                </nav>
+
+                {% for step in steps %}
+                    <div class="adm-panel" data-step="{{ loop.index0 }}" data-step-name="{{ step }}"{{ not loop.first ? ' hidden' }}>
+                        {{ _self.grid(form, fields|filter(f => f.step == step), record) }}
+                    </div>
+                {% endfor %}
+                {% if wizard %}
+                    <div class="adm-panel adm-review" data-step="review" hidden><div data-review></div></div>
+                {% endif %}
+            {% else %}
+                <div class="adm-panel">{{ _self.grid(form, fields, record) }}</div>
+            {% endif %}
+
+            {{ form_rest(form) }}
+
+            <footer class="adm-formfoot">
+                {% if not def.singleton %}
+                    <a class="adm-btn adm-btn-ghost" href="{{ path('admin_resource_index', {resource: def.key}) }}">Annuler</a>
+                {% else %}<span></span>{% endif %}
+                <div class="adm-actions">
+                    {% if steps|length > 1 %}<button type="button" class="adm-btn adm-btn-soft" data-step-prev hidden>Précédent</button>{% endif %}
+                    {% if wizard %}<button type="button" class="adm-btn adm-btn-ink" data-step-next>Suivant</button>{% endif %}
+                    <button type="submit" class="adm-btn adm-btn-accent">Enregistrer</button>
+                </div>
+            </footer>
+        </section>
+    {{ form_end(form, {render_rest: false}) }}
+{% endblock %}

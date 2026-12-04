@@ -7,7 +7,7 @@
     {{ include('site/ministry/_heading.html.twig', {title: page.title ?: 'Le Ministère'}) }}
 
     {% if page.content %}
-        <div class="rich-text max-w-3xl text-16 text-ink" data-reveal>
+        <div class="rich-text max-w-3xl text-16 text-ink">
             {{ (page.content ?? '')|sanitize_html }}
         </div>
     {% endif %}

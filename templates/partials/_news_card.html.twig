@@ -1,9 +1,9 @@
 {# article: Article, delay: float #}
-<article class="group relative flex flex-col" data-reveal data-reveal-delay="{{ delay|default(0) }}">
+<article class="group relative flex flex-col">
     {# Title over the photo, at the bottom, so that it never covers the faces. #}
     <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-ink">
         {% if article.image %}
-            <img src="{{ upload(article.image, 'articles') }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-105" loading="lazy">
+            <img src="{{ upload(article.image, 'articles') }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-300 group-hover:scale-105" loading="lazy">
         {% else %}
             <img src="{{ asset('favic-mcm.png') }}" alt="" class="absolute top-6 left-1/2 h-16 w-auto -translate-x-1/2 opacity-30">
         {% endif %}

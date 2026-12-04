@@ -29,7 +29,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class AppFixtures extends Fixture
 {
     public const ADMIN_EMAIL = 'admin@communication.gouv.bj';
-    public const ADMIN_PASSWORD = 'ChangezMoi2026!';
 
     private Filesystem $filesystem;
 
@@ -47,7 +46,13 @@ class AppFixtures extends Fixture
             ->setEmail(self::ADMIN_EMAIL)
             ->setFullName('Administrateur')
             ->setRoles(['ROLE_ADMIN']);
-        $admin->setPassword($this->passwordHasher->hashPassword($admin, self::ADMIN_PASSWORD));
+        // Aucun mot de passe par défaut dans le dépôt : soit FIXTURES_ADMIN_PASSWORD (10 caractères min.),
+        // soit un mot de passe aléatoire inconnu, à remplacer avec « php bin/console app:create-user ».
+        $password = (string) ($_SERVER['FIXTURES_ADMIN_PASSWORD'] ?? $_ENV['FIXTURES_ADMIN_PASSWORD'] ?? '');
+        if (mb_strlen($password) < 10) {
+            $password = bin2hex(random_bytes(24));
+        }
+        $admin->setPassword($this->passwordHasher->hashPassword($admin, $password));
         $manager->persist($admin);
 
         $manager->persist(new SiteSettings());

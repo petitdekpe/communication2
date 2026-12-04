@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Tableau de bord{% endblock %} | {{ site().siteName }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('favic-mcm.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>{{ theme_css() }}</style>
+    <link rel="stylesheet" href="{{ asset('styles/trix.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+    <script>document.documentElement.classList.add('js');</script>
+    {{ importmap('admin') }}
+</head>
+<body class="adm">
+    <header class="adm-top">
+        <button type="button" class="adm-burger" data-nav-toggle aria-label="Ouvrir le menu">{{ adm_icon('menu', 20) }}</button>
+        <a class="adm-brand" href="{{ path('admin') }}">
+            <img src="{{ asset('logo-mcm.png') }}" alt="{{ site().siteName }}">
+            <span>Admin</span>
+        </a>
+        <div class="adm-top-right">
+            <a class="adm-top-link" href="{{ path('app_home') }}" target="_blank" rel="noopener">Voir le site {{ adm_icon('arrow-up-right', 14) }}</a>
+            <details class="adm-user">
+                <summary aria-label="Mon compte"><span class="adm-avatar">{{ app.user.fullName|default('')|adm_initials }}</span></summary>
+                <div class="adm-user-menu">
+                    <strong>{{ app.user.fullName }}</strong>
+                    <small>{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Éditeur' }}</small>
+                    <a href="{{ path('app_logout') }}">{{ adm_icon('log-out', 16) }} Déconnexion</a>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    <div class="adm-shell">
+        <aside class="adm-side" id="adm-side">
+            {% if is_granted('ROLE_EDITOR') %}
+                <a class="adm-cta" href="{{ path('admin_resource_new', {resource: 'articles'}) }}">{{ adm_icon('plus', 18) }} Nouvelle actualité</a>
+            {% endif %}
+            <nav aria-label="Navigation de l'administration">
+                <a class="adm-nav-item{{ app.request.attributes.get('_route') == 'admin' ? ' is-active' }}" href="{{ path('admin') }}">{{ adm_icon('house') }}<span>Accueil</span></a>
+                {% for group in adm_menu() %}
+                    <details class="adm-group" open>
+                        <summary>{{ group.name }}{{ adm_icon('chevron-down', 14) }}</summary>
+                        {% for item in group.items %}
+                            <a class="adm-nav-item{{ item.active ? ' is-active' }}" href="{{ item.url }}">
+                                {{ adm_icon(item.icon) }}<span>{{ item.label }}</span>
+                                {% if item.badge %}<b class="adm-count">{{ item.badge }}</b>{% endif %}
+                            </a>
+                        {% endfor %}
+                    </details>
+                {% endfor %}
+            </nav>
+        </aside>
+        <div class="adm-scrim" data-nav-toggle></div>
+
+        <main class="adm-main" id="main">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="adm-flash is-{{ type == 'error' ? 'error' : 'success' }}" role="status">
+                        {{ adm_icon(type == 'error' ? 'triangle-alert' : 'check', 18) }}
+                        <span>{{ message }}</span>
+                        <button type="button" class="adm-flash-close" data-dismiss aria-label="Fermer">{{ adm_icon('x', 16) }}</button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <dialog class="adm-dialog" id="adm-confirm">
+        <form method="post" id="adm-confirm-form">
+            <input type="hidden" name="_token" value="">
+            <h2>Supprimer cet élément ?</h2>
+            <p>« <strong data-confirm-label></strong> » sera supprimé définitivement.</p>
+            <div class="adm-dialog-actions">
+                <button type="button" class="adm-btn adm-btn-soft" data-confirm-cancel>Annuler</button>
+                <button type="submit" class="adm-btn adm-btn-danger">Supprimer</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

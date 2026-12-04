@@ -11,7 +11,7 @@
             kicker: page.kicker,
             intro: page.intro,
         }) }}
-        <div class="prose-site" data-reveal>
+        <div class="prose-site">
             {{ (page.content ?? '')|sanitize_html }}
             {% if page.quote %}<blockquote>« {{ page.quote }} »</blockquote>{% endif %}
         </div>

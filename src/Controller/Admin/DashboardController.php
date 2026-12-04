@@ -10,112 +10,82 @@ use App\Entity\MediaItem;
 use App\Entity\NewsletterSubscriber;
 use App\Repository\ArticleRepository;
 use App\Repository\EventRepository;
+use App\Repository\NewsletterSubscriberRepository;
 use App\Service\SiteSettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
-use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
-use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
-#[AdminDashboard(routePath: '/admin', routeName: 'admin')]
-class DashboardController extends AbstractDashboardController
+class DashboardController extends AbstractController
 {
+    private const CHART_DAYS = 14;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly SiteSettingsProvider $settingsProvider,
         private readonly ArticleRepository $articles,
         private readonly EventRepository $events,
+        private readonly NewsletterSubscriberRepository $subscribers,
     ) {
     }
 
+    #[Route('/admin', name: 'admin', methods: ['GET'])]
     public function index(): Response
     {
-        $count = fn (string $class, array $criteria = []) => $this->entityManager->getRepository($class)->count($criteria);
+        $count = fn (string $class, array $criteria = []): int => $this->entityManager->getRepository($class)->count($criteria);
+        $weekAgo = new \DateTimeImmutable('-7 days');
+
+        $unread = $count(ContactMessage::class, ['isHandled' => false]);
+        $pending = $count(AccreditationRequest::class, ['status' => 'pending']);
+        $drafts = $count(Article::class, ['isPublished' => false]);
+        $upcoming = \count($this->events->findUpcoming(100));
+
+        $newSubscribers = (int) $this->entityManager->createQueryBuilder()
+            ->select('COUNT(s.id)')->from(NewsletterSubscriber::class, 's')
+            ->where('s.createdAt >= :since')->setParameter('since', $weekAgo)
+            ->getQuery()->getSingleScalarResult();
 
         return $this->render('admin/dashboard.html.twig', [
-            'stats' => [
-                ['label' => 'Actualités publiées', 'value' => $count(Article::class, ['isPublished' => true]), 'icon' => 'fa fa-newspaper', 'route' => 'admin_article_index'],
-                ['label' => 'Documents officiels', 'value' => $count(Document::class), 'icon' => 'fa fa-file-pdf', 'route' => 'admin_document_index'],
-                ['label' => 'Médias', 'value' => $count(MediaItem::class), 'icon' => 'fa fa-photo-film', 'route' => 'admin_media_item_index'],
-                ['label' => 'Abonnés newsletter', 'value' => $count(NewsletterSubscriber::class), 'icon' => 'fa fa-envelope-open-text', 'route' => 'admin_newsletter_subscriber_index'],
+            'todo' => [
+                ['label' => 'Messages', 'value' => $unread, 'hint' => 'non lus', 'resource' => 'messages', 'query' => ['vue' => 'À traiter'], 'hot' => $unread > 0],
+                ['label' => 'Accréditations', 'value' => $pending, 'hint' => 'en attente', 'resource' => 'accreditations', 'query' => ['vue' => 'En attente'], 'hot' => $pending > 0],
+                ['label' => 'Brouillons', 'value' => $drafts, 'hint' => 'actualités à publier', 'resource' => 'articles', 'query' => ['vue' => 'Brouillons'], 'hot' => false],
+                ['label' => 'Agenda', 'value' => $upcoming, 'hint' => 'événements à venir', 'resource' => 'agenda', 'query' => ['vue' => 'À venir'], 'hot' => false],
             ],
-            'unreadMessages' => $count(ContactMessage::class, ['isHandled' => false]),
-            'pendingAccreditations' => $count(AccreditationRequest::class, ['status' => 'pending']),
-            'latestArticles' => $this->articles->findBy([], ['publishedAt' => 'DESC'], 5),
+            'stats' => [
+                ['label' => 'Actualités publiées', 'value' => $count(Article::class, ['isPublished' => true]), 'hint' => 'sur le site', 'resource' => 'articles'],
+                ['label' => 'Documents', 'value' => $count(Document::class), 'hint' => 'textes officiels', 'resource' => 'documents'],
+                ['label' => 'Médias', 'value' => $count(MediaItem::class), 'hint' => 'vidéos, photos, audio', 'resource' => 'mediatheque'],
+                ['label' => 'Abonnés newsletter', 'value' => $count(NewsletterSubscriber::class), 'hint' => '+'.$newSubscribers.' cette semaine', 'resource' => 'abonnes'],
+            ],
+            'chart' => $this->subscribersPerDay(),
+            'latestArticles' => $this->articles->findBy([], ['publishedAt' => 'DESC'], 6),
             'upcomingEvents' => $this->events->findUpcoming(5),
             'settings' => $this->settingsProvider->get(),
         ]);
     }
 
-    public function configureDashboard(): Dashboard
+    /** @return array{days: list<array{label: string, count: int, today: bool}>, max: int, total: int} */
+    private function subscribersPerDay(): array
     {
-        $settings = $this->settingsProvider->get();
-
-        return Dashboard::new()
-            ->setTitle('<img src="/logo-mcm.png" alt="'.htmlspecialchars((string) $settings->getSiteName()).'" style="max-height:44px;width:auto">')
-            ->setFaviconPath('favic-mcm.png')
-            ->setLocales(['fr'])
-            ->setTheme(Theme::new()->primaryColor($settings->getPrimaryColor() ?? '#162233')->radius('sm'));
-    }
-
-    public function configureCrud(): Crud
-    {
-        return Crud::new()
-            ->setDateFormat('dd/MM/yyyy')
-            ->setDateTimeFormat('dd/MM/yyyy HH:mm')
-            ->setPaginatorPageSize(20)
-            ->showEntityActionsInlined();
-    }
-
-    public function configureAssets(): Assets
-    {
-        return Assets::new()
-            ->addHtmlContentToHead('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">')
-            ->addCssFile('admin/admin.css');
-    }
-
-    public function configureMenuItems(): iterable
-    {
-        $settingsId = $this->settingsProvider->getOrCreate()->getId();
-        $unread = $this->entityManager->getRepository(ContactMessage::class)->count(['isHandled' => false]);
-        $pending = $this->entityManager->getRepository(AccreditationRequest::class)->count(['status' => 'pending']);
-
-        yield MenuItem::linkToDashboard('Tableau de bord', 'fa fa-gauge');
-        yield MenuItem::linkToUrl('Voir le site', 'fa fa-arrow-up-right-from-square', $this->generateUrl('app_home'))->setLinkTarget('_blank');
-
-        yield MenuItem::section('Contenus');
-        yield MenuItem::linkTo(ArticleCrudController::class, 'Actualités', 'fa fa-newspaper');
-        yield MenuItem::linkTo(DocumentCrudController::class, 'Textes et documents', 'fa fa-file-pdf');
-        yield MenuItem::linkTo(EventCrudController::class, 'Agenda', 'fa fa-calendar-days');
-        yield MenuItem::linkTo(MediaItemCrudController::class, 'Médiathèque', 'fa fa-photo-film');
-        yield MenuItem::linkTo(ProjectCrudController::class, 'Programmes et projets', 'fa fa-diagram-project');
-
-        yield MenuItem::section('Institution');
-        yield MenuItem::linkTo(PageCrudController::class, 'Pages', 'fa fa-file-lines');
-        yield MenuItem::linkTo(MissionCrudController::class, 'Missions et attributions', 'fa fa-landmark');
-        yield MenuItem::linkTo(PriorityCrudController::class, 'Priorités', 'fa fa-list-ol');
-        yield MenuItem::linkTo(ActionItemCrudController::class, 'Nos actions', 'fa fa-person-running');
-        yield MenuItem::linkTo(DomainItemCrudController::class, "Domaines d'intervention", 'fa fa-shapes');
-        yield MenuItem::linkTo(StructureCrudController::class, 'Structures sous tutelle', 'fa fa-building-columns');
-        yield MenuItem::linkTo(MediaSectorCrudController::class, 'Secteur des médias', 'fa fa-tower-broadcast');
-        yield MenuItem::linkTo(KeyFigureCrudController::class, 'Chiffres clés', 'fa fa-chart-simple');
-
-        yield MenuItem::section('Relations publiques');
-        yield MenuItem::linkTo(ContactMessageCrudController::class, 'Messages', 'fa fa-inbox')->setBadge($unread ?: null, 'danger');
-        yield MenuItem::linkTo(AccreditationRequestCrudController::class, 'Accréditations', 'fa fa-id-card')->setBadge($pending ?: null, 'warning');
-        yield MenuItem::linkTo(NewsletterSubscriberCrudController::class, 'Abonnés newsletter', 'fa fa-envelope-open-text');
-
-        yield MenuItem::section('Configuration');
-        yield MenuItem::linkTo(SiteSettingsCrudController::class, 'Apparence et couleurs', 'fa fa-palette')
-            ->setAction(Action::EDIT)
-            ->setEntityId($settingsId);
-        if ($this->isGranted('ROLE_ADMIN')) {
-            yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users');
+        $from = new \DateTimeImmutable('today -'.(self::CHART_DAYS - 1).' days');
+        $counts = [];
+        foreach ($this->subscribers->createQueryBuilder('s')->where('s.createdAt >= :from')->setParameter('from', $from)->getQuery()->getResult() as $subscriber) {
+            $key = $subscriber->getCreatedAt()->format('Y-m-d');
+            $counts[$key] = ($counts[$key] ?? 0) + 1;
         }
+
+        $days = [];
+        for ($i = 0; $i < self::CHART_DAYS; ++$i) {
+            $day = $from->modify('+'.$i.' days');
+            $days[] = [
+                'label' => $day->format('d/m'),
+                'count' => $counts[$day->format('Y-m-d')] ?? 0,
+                'today' => $i === self::CHART_DAYS - 1,
+            ];
+        }
+
+        return ['days' => $days, 'max' => max(1, ...array_column($days, 'count')), 'total' => array_sum(array_column($days, 'count'))];
     }
 }

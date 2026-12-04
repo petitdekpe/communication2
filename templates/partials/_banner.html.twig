@@ -5,7 +5,7 @@
 #}
 {% set kicker = kicker|default(null) ?: site().siteName %}
 {% set banner_image = image|default(null) ?: (site().heroImage ? upload(site().heroImage, 'site') : null) %}
-<div class="relative mt-4 overflow-hidden rounded-xl bg-ink" data-reveal>
+<div class="relative mt-4 overflow-hidden rounded-xl bg-ink">
     {% if banner_image %}
         <img src="{{ banner_image }}" alt="" class="absolute inset-0 h-full w-full object-cover object-[50%_25%]">
     {% endif %}
@@ -16,7 +16,7 @@
     </div>
 </div>
 {% if intro|default(null) %}
-    <p class="mt-6 mb-10 max-w-3xl text-15 leading-relaxed text-muted md:text-base" data-reveal>{{ intro }}</p>
+    <p class="mt-6 mb-10 max-w-3xl text-15 leading-relaxed text-muted md:text-base">{{ intro }}</p>
 {% else %}
     <div class="mb-10"></div>
 {% endif %}

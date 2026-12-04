@@ -9,13 +9,13 @@
 
 {% block section_content %}
     <div class="grid items-start gap-10 md:grid-cols-12">
-        <div class="relative md:col-span-5" data-reveal="left">
+        <div class="relative md:col-span-5">
             <div class="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface shadow-xl">
                 {% if s.ministerPhoto %}
                     <img src="{{ upload(s.ministerPhoto, 'site') }}" alt="Portrait officiel de {{ name }}" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
                 {% else %}
-                    <div class="flex h-full w-full flex-col items-center justify-center gap-6 bg-gradient-to-b from-card to-surface p-10">
+                    <div class="flex h-full w-full flex-col items-center justify-center gap-6 bg-surface p-10">
                         <img src="{{ asset('favic-mcm.png') }}" alt="Armoiries de la République du Bénin" class="w-40 opacity-90">
                         <span class="text-center text-10 font-bold uppercase tracking-widest text-muted">Portrait officiel</span>
                     </div>
@@ -36,7 +36,7 @@
             {% endif %}
         </div>
 
-        <div class="md:col-span-7" data-reveal="right" data-reveal-delay="0.1">
+        <div class="md:col-span-7">
             <h1 class="page-title mb-3">{{ name }}</h1>
             {% if s.ministerFunction %}<p class="mb-6 text-sm font-bold uppercase tracking-widest text-primary">{{ s.ministerFunction }}</p>{% endif %}
 

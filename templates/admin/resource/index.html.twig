@@ -1,0 +1,132 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% set columns = def.listFields %}
+{% set primary = def.primaryField %}
+
+{% block title %}{{ def.titleOrPlural }}{% endblock %}
+
+{% block content %}
+    <div class="adm-pagehead">
+        <div>
+            <h1>{{ def.titleOrPlural }}</h1>
+            {% if def.help %}<p class="adm-intro">{{ def.help }}</p>{% endif %}
+        </div>
+        <div class="adm-actions">
+            {% if def.exportable %}
+                <a class="adm-btn adm-btn-soft" href="{{ path('admin_resource_export', {resource: def.key}) }}">{{ adm_icon('upload', 16) }} Exporter (CSV)</a>
+            {% endif %}
+            {% if def.canCreate %}
+                <a class="adm-btn adm-btn-accent" href="{{ path('admin_resource_new', {resource: def.key}) }}">{{ adm_icon('plus', 16) }} Nouveau</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <form class="adm-toolbar" method="get" action="{{ path('admin_resource_index', {resource: def.key}) }}">
+        {% if def.searchFields %}
+            <label class="adm-search">
+                {{ adm_icon('search', 16) }}
+                <input type="search" name="q" value="{{ q }}" placeholder="Rechercher…" aria-label="Rechercher">
+            </label>
+        {% endif %}
+        {% if view %}<input type="hidden" name="vue" value="{{ view }}">{% endif %}
+        {% for field in def.fields|filter(f => f.filter) %}
+            <select name="f_{{ field.name }}" data-autosubmit aria-label="{{ field.label }}">
+                <option value="">{{ field.label }} : tous</option>
+                {% for label, value in field.choices %}
+                    <option value="{{ value }}"{{ (filters[field.name] ?? '') == (value ~ '') ? ' selected' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        {% endfor %}
+        {% if def.views|length > 1 %}
+            <div class="adm-pills" role="tablist">
+                {% for name in def.views|keys %}
+                    <a class="adm-pill{{ name == view ? ' is-active' }}" href="{{ path('admin_resource_index', {resource: def.key, vue: name, q: q}) }}">{{ name }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </form>
+
+    <section class="adm-card adm-tablecard">
+        {% if items|length %}
+            <div class="adm-tablewrap">
+                <table class="adm-table">
+                    <thead>
+                        <tr>
+                            {% for field in columns %}<th{{ field.type == 'image' ? ' class="is-thumb"' }}>{{ field.type == 'image' ? '' : field.label }}</th>{% endfor %}
+                            <th class="is-actions"><span class="adm-sr">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in items %}
+                            {% set rowUrl = def.hasDetail ? path('admin_resource_show', {resource: def.key, id: record.id}) : (def.canEdit or def.singleton ? path('admin_resource_edit', {resource: def.key, id: record.id})) %}
+                            <tr>
+                                {% for field in columns %}
+                                    <td{{ field.type == 'image' ? ' class="is-thumb"' }}>
+                                        {% if field.type == 'image' %}
+                                            {% set file = adm_value(record, field.name) %}
+                                            {% if file %}<img class="adm-thumb" src="{{ upload(file, field.folder) }}" alt="" loading="lazy">{% else %}<span class="adm-thumb is-empty">{{ adm_icon('image', 18) }}</span>{% endif %}
+                                        {% elseif field.type == 'boolean' and field.toggle %}
+                                            <form method="post" action="{{ path('admin_resource_toggle', {resource: def.key, id: record.id, field: field.name}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrf) }}">
+                                                {% set on = adm_value(record, field.name) %}
+                                                <button type="submit" class="adm-toggle{{ on ? ' is-on' }}" role="switch" aria-checked="{{ on ? 'true' : 'false' }}" title="{{ field.label }}">
+                                                    <span class="adm-toggle-dot"></span>
+                                                    <span class="adm-sr">{{ field.label }}</span>
+                                                </button>
+                                            </form>
+                                        {% elseif field == primary and rowUrl %}
+                                            <a class="adm-rowlink" href="{{ rowUrl }}">{{ adm_cell(record, field) }}</a>
+                                        {% else %}
+                                            {{ adm_cell(record, field) }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                                <td class="is-actions">
+                                    <div class="adm-rowactions">
+                                        {% if def.publicUrl %}
+                                            {% set publicUrl = adm_call(def.publicUrl, record) %}
+                                            {% if publicUrl %}<a class="adm-btn adm-btn-soft adm-btn-sm" href="{{ publicUrl }}" target="_blank" rel="noopener">Aperçu</a>{% endif %}
+                                        {% endif %}
+                                        {% if def.hasDetail %}
+                                            <a class="adm-btn adm-btn-soft adm-btn-sm" href="{{ path('admin_resource_show', {resource: def.key, id: record.id}) }}">Ouvrir</a>
+                                        {% elseif def.canEdit or def.singleton %}
+                                            <a class="adm-btn adm-btn-soft adm-btn-sm" href="{{ path('admin_resource_edit', {resource: def.key, id: record.id}) }}">Modifier</a>
+                                        {% endif %}
+                                        {% if def.canDelete %}
+                                            <button type="button" class="adm-btn adm-btn-danger-soft adm-btn-sm"
+                                                data-confirm-delete
+                                                data-url="{{ path('admin_resource_delete', {resource: def.key, id: record.id}) }}"
+                                                data-token="{{ csrf_token(csrf) }}"
+                                                data-label="{{ adm_label(record)|u.truncate(80, '…') }}">{{ adm_icon('trash', 14) }} Corbeille</button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <footer class="adm-tablefoot">
+                <span>{{ items.total }} élément{{ items.total > 1 ? 's' }}</span>
+                {% if items.pageCount > 1 %}
+                    <nav class="adm-pager" aria-label="Pagination">
+                        {% if items.hasPreviousPage %}
+                            <a class="adm-btn adm-btn-soft adm-btn-sm" href="{{ path('admin_resource_index', app.request.query.all|merge({resource: def.key, page: items.page - 1})) }}">{{ adm_icon('chevron-left', 14) }} Précédent</a>
+                        {% endif %}
+                        <span>Page {{ items.page }} sur {{ items.pageCount }}</span>
+                        {% if items.hasNextPage %}
+                            <a class="adm-btn adm-btn-soft adm-btn-sm" href="{{ path('admin_resource_index', app.request.query.all|merge({resource: def.key, page: items.page + 1})) }}">Suivant {{ adm_icon('chevron-right', 14) }}</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            </footer>
+        {% else %}
+            <div class="adm-empty">
+                {{ adm_icon(def.icon, 32) }}
+                <p>{{ q or view != (def.views|keys|first) ? 'Aucun résultat pour ces critères.' : 'Rien à afficher pour le moment.' }}</p>
+                {% if def.canCreate %}<a class="adm-btn adm-btn-accent" href="{{ path('admin_resource_new', {resource: def.key}) }}">{{ adm_icon('plus', 16) }} Ajouter</a>{% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

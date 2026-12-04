@@ -1,13 +1,14 @@
 # Portail du Ministère de la Communication (Bénin)
 
-Site institutionnel en Symfony 7.4 + MySQL, avec une administration EasyAdmin 5.
+Site institutionnel en Symfony 7.4 + MySQL, avec une administration sur mesure (Symfony + Twig, sans EasyAdmin).
 
 ## Installation
 
 ```bash
 composer install
 # Base MySQL : adapter DATABASE_URL dans .env.local
-#   DATABASE_URL="mysql://root:@127.0.0.1:3306/ministere_communication?serverVersion=9.1.0&charset=utf8mb4"
+#   DATABASE_URL="mysql://utilisateur:mot_de_passe@127.0.0.1:3306/ministere_communication?serverVersion=9.1.0&charset=utf8mb4"
+# Définir aussi APP_SECRET (32 caractères aléatoires) dans .env.local
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate -n
 php bin/console doctrine:fixtures:load -n      # contenu de démonstration (efface la base)
@@ -22,7 +23,10 @@ Sans les fixtures, créez un compte avec `php bin/console app:create-user email@
 
 - Site public : `/`
 - Administration : `/admin` (connexion sur `/connexion`)
-- Compte créé par les fixtures : `admin@communication.gouv.bj` / `ChangezMoi2026!` (à changer immédiatement)
+- Compte créé par les fixtures : `admin@communication.gouv.bj`, avec un mot de passe aléatoire inconnu.
+  Définissez le vôtre : `php bin/console app:create-user admin@communication.gouv.bj "Administrateur"`
+  (ou `FIXTURES_ADMIN_PASSWORD=...` avant `doctrine:fixtures:load`, 10 caractères minimum).
+  Ne chargez jamais les fixtures en production.
 
 ## Administration
 
@@ -40,6 +44,54 @@ Sans les fixtures, créez un compte avec `php bin/console app:create-user email@
 Les couleurs choisies sont injectées en variables CSS (`--color-primary`, `--color-accent`, …) dans
 `templates/base.html.twig` et pilotent tout le thème Tailwind (`assets/styles/app.css`) ; la couleur
 principale est aussi appliquée à l'interface d'administration.
+
+### Fonctionnement de l'administration
+
+Chaque rubrique est décrite par une définition déclarative dans `src/Admin/ResourceRegistry.php` (champs,
+colonnes, filtres, étapes du formulaire). Un seul contrôleur (`src/Controller/Admin/ResourceController.php`)
+fournit liste, création, modification, aperçu, suppression, bascule publié/à la une et export CSV.
+Pour ajouter une rubrique : créer l'entité, puis ajouter une `ResourceDefinition` dans le registre.
+Les téléversements passent par `src/Admin/UploadManager.php` (extensions dangereuses refusées).
+Les scripts de l'interface sont dans `assets/admin.js`, le style dans `assets/styles/admin.css`.
+
+### Production et tests
+
+```bash
+php bin/console asset-map:compile      # à lancer à chaque déploiement
+```
+
+Tests (base MySQL dédiée, jamais la base de développement) :
+
+```bash
+export APP_ENV=test DATABASE_URL="mysql://…/ministere_communication_test?serverVersion=9.1.0&charset=utf8mb4"
+php bin/console doctrine:database:create && php bin/console doctrine:migrations:migrate -n
+php vendor/bin/phpunit
+```
+
+Les fichiers `public/admin/admin.css` et `public/admin/settings.js` appartenaient à l'ancienne interface
+EasyAdmin et ne sont plus utilisés : ils peuvent être supprimés.
+
+## Sécurité en production
+
+- Variables d'environnement du serveur (jamais dans Git) : `APP_ENV=prod`, `APP_SECRET` (aléatoire, 32 caractères
+  minimum : `php -r "echo bin2hex(random_bytes(32));"`), `DATABASE_URL` avec un utilisateur MySQL dédié
+  aux droits limités. En `prod`, l'application refuse de démarrer si `APP_SECRET` est vide.
+- Ensuite : `composer install --no-dev --optimize-autoloader` puis `composer dump-env prod`.
+- Racine web = `public/` uniquement. Bloquer l'accès à `.env*` et `.git`.
+- Pas d'exécution de scripts dans `public/uploads/`. Apache : le `.htaccess` fourni suffit. Nginx :
+
+```nginx
+location ^~ /uploads/ {
+    location ~ \.(php\d?|phtml|phar)$ { return 403; }
+    add_header X-Content-Type-Options nosniff;
+    try_files $uri =404;
+}
+```
+
+- Le login admin est limité à 5 essais par 15 minutes, et les formulaires publics sont limités par adresse IP
+  (`config/packages/rate_limiter.yaml`). Derrière un proxy ou un CDN, déclarer `trusted_proxies`
+  pour que l'IP réelle soit prise en compte.
+- Les en-têtes de sécurité (CSP, HSTS, X-Frame-Options…) sont ajoutés par `SecurityHeadersSubscriber`.
 
 ## Fichiers
 

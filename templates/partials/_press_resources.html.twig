@@ -4,7 +4,7 @@
 
 <section class="container-site border-t border-line py-16 md:py-24">
     <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div class="flex flex-col gap-6" data-reveal="left">
+        <div class="flex flex-col gap-6">
             <div>
                 <span class="kicker">Espace médias et presse</span>
                 <h2 class="section-title mb-4">Ressources pour les professionnels</h2>
@@ -34,7 +34,7 @@
             </div>
         </div>
 
-        <div class="relative overflow-hidden rounded-lg bg-ink p-8" data-reveal="right" data-reveal-delay="0.1">
+        <div class="relative overflow-hidden rounded-lg bg-ink p-8">
             <div class="relative z-10 mb-6 flex items-center justify-between">
                 <h3 class="font-serif text-lg font-semibold text-on-ink">Médiathèque officielle</h3>
                 <a href="{{ path('app_mediatheque') }}" class="flex items-center gap-1 text-10 font-bold uppercase tracking-widest text-accent hover:underline">Explorer {{ icon('arrow-right', 12) }}</a>
@@ -44,7 +44,7 @@
                     {% set item = mediaTeaser[kind] %}
                     <a href="{{ item and item.url ? item.url : path('app_mediatheque', {type: kind}) }}" {% if item and item.url %}target="_blank" rel="noopener"{% endif %} class="group relative block aspect-[4/3] overflow-hidden rounded-md bg-on-ink/5">
                         {% if item and item.thumbnail %}
-                            <img src="{{ upload(item.thumbnail, 'media') }}" alt="{{ item.title }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                            <img src="{{ upload(item.thumbnail, 'media') }}" alt="{{ item.title }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
                         {% endif %}
                         <div class="absolute inset-0 bg-ink/30 transition-colors group-hover:bg-ink/10"></div>
                         <div class="absolute inset-0 flex items-center justify-center">

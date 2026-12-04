@@ -1,0 +1,53 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ def.singular|capitalize }} : {{ adm_label(record) }}{% endblock %}
+
+{% block content %}
+    <section class="adm-card adm-formcard">
+        <header class="adm-formhead">
+            <div>
+                <a class="adm-back" href="{{ path('admin_resource_index', {resource: def.key}) }}">{{ adm_icon('arrow-left', 14) }} {{ def.plural }}</a>
+                <h1>{{ adm_label(record)|u.truncate(80, '…') }}</h1>
+            </div>
+            <div class="adm-actions">
+                {% for label, link in def.detailLinks %}
+                    <a class="adm-btn adm-btn-accent" href="{{ adm_call(link, record) }}">{{ adm_icon('reply', 16) }} {{ label }}</a>
+                {% endfor %}
+                {% if def.canEdit %}
+                    <a class="adm-btn adm-btn-soft" href="{{ path('admin_resource_edit', {resource: def.key, id: record.id}) }}">{{ adm_icon('pencil', 16) }} Modifier</a>
+                {% endif %}
+                {% if def.canDelete %}
+                    <button type="button" class="adm-btn adm-btn-danger-soft"
+                        data-confirm-delete
+                        data-url="{{ path('admin_resource_delete', {resource: def.key, id: record.id}) }}"
+                        data-token="{{ csrf_token(csrf) }}"
+                        data-label="{{ adm_label(record)|u.truncate(80, '…') }}">{{ adm_icon('trash', 14) }} Corbeille</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <dl class="adm-detail">
+            {% for field in def.detailFields %}
+                <div class="adm-detail-row{{ field.type in ['textarea', 'richtext'] ? ' is-wide' }}">
+                    <dt>{{ field.label }}</dt>
+                    <dd>
+                        {% if field.type == 'boolean' and field.toggle %}
+                            <form method="post" action="{{ path('admin_resource_toggle', {resource: def.key, id: record.id, field: field.name}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token(csrf) }}">
+                                {% set on = adm_value(record, field.name) %}
+                                <button type="submit" class="adm-btn {{ on ? 'adm-btn-soft' : 'adm-btn-ink' }} adm-btn-sm">
+                                    {{ on ? adm_icon('check', 14) ~ ' Traité : marquer comme non traité' : 'Marquer comme traité' }}
+                                </button>
+                            </form>
+                        {% elseif field.type == 'image' %}
+                            {% set file = adm_value(record, field.name) %}
+                            {% if file %}<img class="adm-current-img" src="{{ upload(file, field.folder) }}" alt="">{% else %}<span class="adm-muted">—</span>{% endif %}
+                        {% else %}
+                            {{ adm_cell(record, field, true) }}
+                        {% endif %}
+                    </dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </section>
+{% endblock %}

@@ -20,5 +20,6 @@
 ###< symfony/asset-mapper ###
 
 ###> uploads ###
-/public/uploads/
+/public/uploads/*
+!/public/uploads/.htaccess
 ###< uploads ###

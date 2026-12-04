@@ -1,17 +1,45 @@
-{% extends '@EasyAdmin/page/login.html.twig' %}
-
-{# The login page is rendered outside the dashboard: apply the site theme here too. #}
-{% block head_stylesheets %}
-    {{ parent() }}
-    {% set theme = site().themeVariables %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Connexion | {{ site().siteName }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('favic-mcm.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('admin/admin.css') }}">
-    <style>
-        :root, .ea-dark-scheme {
-            --ea-primary: {{ theme['--color-primary'] }};
-            --ea-primary-foreground: {{ theme['--color-on-primary'] }};
-        }
-    </style>
-{% endblock %}
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>{{ theme_css() }}</style>
+    <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+</head>
+<body class="adm adm-login">
+    <main class="adm-login-card">
+        <img class="adm-login-logo" src="{{ asset('logo-mcm.png') }}" alt="{{ site().siteName }}">
+        <h1>Connexion</h1>
+        <p class="adm-intro">Espace d'administration du site</p>
+
+        {% if error %}
+            <div class="adm-flash is-error" role="alert">{{ adm_icon('triangle-alert', 18) }}<span>{{ error.messageKey|trans(error.messageData, 'security') }}</span></div>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}" class="adm-loginform">
+            <label class="adm-field">
+                <span>Adresse e-mail</span>
+                <input type="email" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus>
+            </label>
+            <label class="adm-field">
+                <span>Mot de passe</span>
+                <input type="password" name="_password" autocomplete="current-password" required>
+            </label>
+            <label class="adm-check adm-loginremember">
+                <input type="checkbox" name="_remember_me" checked>
+                <span>Se souvenir de moi</span>
+            </label>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <input type="hidden" name="_target_path" value="{{ path('admin') }}">
+            <button type="submit" class="adm-btn adm-btn-ink adm-btn-block">Se connecter</button>
+        </form>
+        <a class="adm-back" href="{{ path('app_home') }}">{{ adm_icon('arrow-left', 14) }} Retour au site</a>
+    </main>
+</body>
+</html>

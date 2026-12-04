@@ -1,6 +1,6 @@
 # CSRF tokens are stored in the session. The stateless (same-origin) mode of the
 # recipe needs the csrf_protection Stimulus controller on every page, which the
-# EasyAdmin pages (login, forms) do not load.
+# admin pages (login, forms) do not load.
 framework:
     form:
         csrf_protection:

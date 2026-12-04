@@ -9,16 +9,16 @@
     <div class="container-site pt-32 pb-16 md:pt-36">
         {{ include('partials/_breadcrumb.html.twig', {items: [{label: 'Notre action'}, {label: title}]}) }}
 
-        <h1 class="page-title mt-8 mb-6" data-reveal>{{ title }}</h1>
-        {% if page.kicker %}<h2 class="section-title mb-4 max-w-3xl" data-reveal>{{ page.kicker }}</h2>{% endif %}
-        {% if page.intro %}<p class="mb-10 max-w-3xl text-16 leading-relaxed text-ink" data-reveal>{{ page.intro }}</p>{% endif %}
-        {% if page.content %}<div class="rich-text mb-10 max-w-3xl text-16 text-ink" data-reveal>{{ (page.content ?? '')|sanitize_html }}</div>{% endif %}
+        <h1 class="page-title mt-8 mb-6">{{ title }}</h1>
+        {% if page.kicker %}<h2 class="section-title mb-4 max-w-3xl">{{ page.kicker }}</h2>{% endif %}
+        {% if page.intro %}<p class="mb-10 max-w-3xl text-16 leading-relaxed text-ink">{{ page.intro }}</p>{% endif %}
+        {% if page.content %}<div class="rich-text mb-10 max-w-3xl text-16 text-ink">{{ (page.content ?? '')|sanitize_html }}</div>{% endif %}
 
         <ol class="grid gap-4 md:grid-cols-2">
             {% for project in projects %}
                 {# A project only gets its own page when details were written for it in the admin. #}
                 {% set has_details = project.description or project.content or project.image %}
-                <li data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.08 }}">
+                <li>
                     {% if has_details %}<a href="{{ path('app_project_show', {slug: project.slug}) }}" class="group flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6 transition-colors hover:border-primary">
                     {% else %}<div class="flex h-full items-center gap-5 rounded-xl border border-line bg-card p-6">{% endif %}
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-14 font-bold text-on-ink" aria-hidden="true">{{ loop.index }}</span>

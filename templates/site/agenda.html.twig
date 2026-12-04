@@ -4,7 +4,7 @@
 {% block meta_description %}Consultez l'agenda public, les événements et les consultations du Ministère de la Communication.{% endblock %}
 
 {% macro event_card(event, past) %}
-    <div id="evenement-{{ event.id }}" class="card flex scroll-mt-32 items-start gap-6 p-6 {{ past ? 'opacity-75' : '' }}" data-reveal>
+    <div id="evenement-{{ event.id }}" class="card flex scroll-mt-32 items-start gap-6 p-6 {{ past ? 'opacity-75' : '' }}">
         <div class="flex min-w-[70px] flex-col items-center justify-center border-l-4 {{ past ? 'border-line' : 'border-accent' }} bg-surface px-4 py-3">
             <span class="text-2xl leading-none font-bold text-ink">{{ event.startAt|date('d') }}</span>
             <span class="mt-1 text-xs font-bold uppercase text-muted">{{ event.startAt|format_datetime(pattern: 'MMM')|trim('.') }}</span>

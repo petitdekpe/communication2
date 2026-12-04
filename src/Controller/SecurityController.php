@@ -19,18 +19,6 @@ class SecurityController extends AbstractController
         return $this->render('admin/login.html.twig', [
             'error' => $authenticationUtils->getLastAuthenticationError(),
             'last_username' => $authenticationUtils->getLastUsername(),
-            'translation_domain' => 'admin',
-            'favicon_path' => '/favic-mcm.png',
-            'page_title' => '<img src="/logo-mcm.png" alt="Ministère de la Communication" style="max-width:280px;width:100%">',
-            'csrf_token_intention' => 'authenticate',
-            'target_path' => $this->generateUrl('admin'),
-            'username_label' => 'Adresse e-mail',
-            'password_label' => 'Mot de passe',
-            'sign_in_label' => 'Se connecter',
-            'username_parameter' => '_username',
-            'password_parameter' => '_password',
-            'remember_me_enabled' => true,
-            'remember_me_label' => 'Se souvenir de moi',
         ]);
     }
 

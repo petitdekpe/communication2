@@ -1,12 +1,12 @@
 {# document: Document, compact: bool #}
 {% set extension = document.file ? document.file|split('.')|last|upper : 'PDF' %}
-<div class="group relative flex items-center justify-between gap-3 rounded-xl p-4 transition-colors hover:bg-surface sm:gap-4 sm:p-5 {{ compact|default(false) ? 'border border-line bg-card' : '' }}" {% if not compact|default(false) %}data-reveal="right" data-reveal-delay="{{ delay|default(0) }}"{% endif %}>
+<div class="group relative flex items-center justify-between gap-3 rounded-xl p-4 transition-colors hover:bg-surface sm:gap-4 sm:p-5 {{ compact|default(false) ? 'border border-line bg-card' : '' }}" >
     {% if document.file %}
         <a href="{{ upload(document.file, 'documents') }}" download class="absolute inset-0 z-10 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Télécharger {{ document.title }}"></a>
     {% endif %}
     <div class="relative z-0 flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
         <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-card">
-            <span class="text-10 font-black text-highlight">{{ extension }}</span>
+            <span class="text-10 font-extrabold text-highlight">{{ extension }}</span>
         </div>
         <div class="flex flex-col justify-center">
             <span class="mb-1 text-10 font-bold uppercase tracking-widest text-muted">{{ document.type }}</span>

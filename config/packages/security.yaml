@@ -25,6 +25,10 @@ security:
                 check_path: app_login
                 default_target_path: admin
                 enable_csrf: true
+            # Anti brute force : 5 essais par 15 minutes (par IP + identifiant).
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             logout:
                 path: app_logout
                 target: app_login

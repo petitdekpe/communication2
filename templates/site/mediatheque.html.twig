@@ -11,7 +11,7 @@
         {{ include('partials/_breadcrumb.html.twig', {items: [{label: 'Médiathèque'}]}) }}
 
         <div class="mt-8 mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div data-reveal>
+            <div>
                 <h1 class="page-title mb-4">Médiathèque</h1>
                 <p class="max-w-2xl text-15 leading-relaxed text-muted">Explorez nos ressources multimédias : conférences de presse, reportages photos, et briefings audio pour suivre l'actualité du ministère en images et en sons.</p>
             </div>
@@ -25,16 +25,16 @@
         <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {% for item in items %}
                 {% set target = item.url ?: (item.thumbnail ? upload(item.thumbnail, 'media') : '#') %}
-                <a href="{{ target }}" {% if target != '#' %}target="_blank" rel="noopener"{% endif %} class="group relative block overflow-hidden rounded-lg border border-line bg-card transition-colors hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-reveal="zoom" data-reveal-delay="{{ (loop.index0 % 3) * 0.08 }}">
+                <a href="{{ target }}" {% if target != '#' %}target="_blank" rel="noopener"{% endif %} class="group relative block overflow-hidden rounded-lg border border-line bg-card transition-colors hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <div class="relative aspect-video overflow-hidden bg-surface">
                         {% if item.thumbnail %}
-                            <img src="{{ upload(item.thumbnail, 'media') }}" alt="" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                            <img src="{{ upload(item.thumbnail, 'media') }}" alt="" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
                         {% endif %}
                         <div class="absolute inset-0 bg-ink/30 transition-colors group-hover:bg-ink/10"></div>
-                        <div class="absolute top-4 left-4 flex items-center gap-2 rounded-sm bg-card/90 px-3 py-1.5 text-10 font-black uppercase tracking-widest text-ink shadow-sm backdrop-blur">
+                        <div class="absolute top-4 left-4 flex items-center gap-2 rounded-sm bg-card/90 px-3 py-1.5 text-10 font-extrabold uppercase tracking-widest text-ink shadow-sm">
                             {{ icon(badge[item.type].icon, 14, badge[item.type].color) }} {{ badge[item.type].label }}
                         </div>
-                        {% if item.meta %}<div class="absolute right-4 bottom-4 rounded bg-ink/80 px-2 py-1 text-10 font-bold text-on-ink backdrop-blur">{{ item.meta }}</div>{% endif %}
+                        {% if item.meta %}<div class="absolute right-4 bottom-4 rounded bg-ink/80 px-2 py-1 text-10 font-bold text-on-ink">{{ item.meta }}</div>{% endif %}
                     </div>
                     <div class="p-5">
                         <div class="mb-2 text-10 font-bold uppercase tracking-widest text-muted">{{ item.publishedAt|format_datetime(pattern: 'dd MMM yyyy') }}</div>

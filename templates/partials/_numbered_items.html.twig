@@ -1,7 +1,7 @@
 {# Numbered cards (NumberedItem), two per row. #}
 <ol class="grid gap-4 md:grid-cols-2">
     {% for item in items %}
-        <li class="flex gap-5 rounded-xl border border-line bg-card p-6" data-reveal data-reveal-delay="{{ (loop.index0 % 2) * 0.08 }}">
+        <li class="flex gap-5 rounded-xl border border-line bg-card p-6">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-14 font-bold text-on-ink" aria-hidden="true">{{ loop.index }}</span>
             <div class="min-w-0">
                 <h3 class="mb-1 text-lg leading-snug font-bold text-ink">{{ item.title }}</h3>
