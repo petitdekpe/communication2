@@ -168,16 +168,12 @@ class SiteController extends AbstractController
         ]);
     }
 
-    #[Route('/presse', name: 'app_press')]
-    public function press(): Response
+    /** Former press section, removed: old links and bookmarks lead to the media library. */
+    #[Route('/presse', name: 'app_press_removed')]
+    #[Route('/presse/accreditation', name: 'app_accreditation_removed')]
+    public function removedPressSection(): Response
     {
-        return $this->render('site/press.html.twig', [
-            'pressReleases' => $this->articles->findLatest(3, 'Communiqué'),
-            'latestDocuments' => $this->documents->findLatest(3),
-            'upcomingEvents' => $this->events->findUpcoming(3),
-            'mediaTeaser' => $this->mediaTeaser(),
-            'pressKits' => $this->documents->createFilteredQueryBuilder(null, ['Dossier de presse'])->setMaxResults(4)->getQuery()->getResult(),
-        ]);
+        return $this->redirectToRoute('app_mediatheque', status: Response::HTTP_MOVED_PERMANENTLY);
     }
 
     #[Route('/documents', name: 'app_documents')]

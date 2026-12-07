@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: ArticleRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity(fields: ['slug'], message: 'Ce slug est déjà utilisé.')]
+#[UniqueEntity(fields: ['slug'], message: 'Cette adresse est déjà utilisée.')]
 class Article
 {
     public const CATEGORIES = ['Actualité', 'Communiqué', 'Dossier', 'Annonce', 'Compte rendu'];

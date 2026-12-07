@@ -3,8 +3,8 @@ import { Controller } from '@hotwired/stimulus';
 /*
  * Full-width carousel of the home page hero. The track is a native scroll-snap container
  * (swipe works out of the box on touch screens); this controller adds the arrows, the dots,
- * the autoplay and a pause button. Autoplay stops on hover, focus and touch, and is off
- * when the visitor prefers reduced motion.
+ * the autoplay and a pause button. Autoplay stops on keyboard focus and touch; when the
+ * visitor prefers reduced motion, slides still change but without the sliding animation.
  */
 export default class extends Controller {
     static targets = ['track', 'slide', 'dot', 'toggle'];
@@ -12,7 +12,8 @@ export default class extends Controller {
 
     connect() {
         this.index = 0;
-        this.paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.paused = false;
+        this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.frame = null;
         this.onScroll = () => {
             cancelAnimationFrame(this.frame);
@@ -49,13 +50,20 @@ export default class extends Controller {
     go(index) {
         const count = this.slideTargets.length;
         this.index = (index + count) % count;
-        this.trackTarget.scrollTo({ left: this.index * this.trackTarget.clientWidth, behavior: 'smooth' });
+        this.trackTarget.scrollTo({ left: this.index * this.trackTarget.clientWidth, behavior: this.reducedMotion ? 'instant' : 'smooth' });
     }
 
     toggle() {
         this.paused = !this.paused;
         this.renderToggle();
         this.paused ? this.stop() : this.start();
+    }
+
+    // A mouse click also focuses the arrows and dots: only keyboard navigation pauses.
+    focus(event) {
+        if (event.target.matches(':focus-visible')) {
+            this.stop();
+        }
     }
 
     start() {

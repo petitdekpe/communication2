@@ -4,6 +4,7 @@ namespace App\Admin;
 
 use App\Admin\Definition\Field;
 use App\Admin\Definition\ResourceDefinition;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -22,7 +23,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -32,6 +37,12 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 final class ResourceFormType extends AbstractType
 {
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly PropertyAccessorInterface $accessor,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         /** @var ResourceDefinition $definition */
@@ -40,7 +51,34 @@ final class ResourceFormType extends AbstractType
 
         foreach ($definition->formFields($page) as $field) {
             $this->addField($builder, $field, $page);
+
+            // An optional address left empty is built from the title, before validation runs.
+            if ('slug' === $field->type && !$field->required) {
+                $builder->addEventListener(
+                    FormEvents::POST_SUBMIT,
+                    fn (FormEvent $event) => $this->fillSlug($event->getData(), $field),
+                    10,
+                );
+            }
         }
+    }
+
+    /** Two records may share a title: the second one gets "-2", then "-3"... */
+    private function fillSlug(object $record, Field $field): void
+    {
+        $source = (string) $this->accessor->getValue($record, $field->slugFrom);
+        if ($this->accessor->getValue($record, $field->name) || '' === $source) {
+            return;
+        }
+
+        $base = (new AsciiSlugger('fr'))->slug($source)->lower()->truncate(200, '', false)->toString() ?: 'page';
+        $repository = $this->entityManager->getRepository($record::class);
+
+        for ($slug = $base, $suffix = 2; ($other = $repository->findOneBy([$field->name => $slug])) && $other !== $record; ++$suffix) {
+            $slug = $base.'-'.$suffix;
+        }
+
+        $this->accessor->setValue($record, $field->name, $slug);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

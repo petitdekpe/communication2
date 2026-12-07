@@ -38,8 +38,10 @@ Sans les fixtures, créez un compte avec `php bin/console app:create-user email@
 | Pages | Le ministère, La ministre, mentions légales, données personnelles, accessibilité |
 | Missions, Structures, Secteur des médias, Chiffres clés | Blocs institutionnels |
 | Messages, Accréditations, Abonnés newsletter | Demandes reçues via le site (export CSV des abonnés) |
-| Apparence et couleurs | Les 6 couleurs du site, palette de la charte du ministère avec aperçu, textes de l'accueil, portrait de la ministre, coordonnées |
+| Apparence et couleurs | Les 6 couleurs du site, palette de la charte du ministère avec aperçu, textes de l'accueil, portrait de la ministre, coordonnées (réservé aux administrateurs) |
 | Utilisateurs | Comptes administrateurs et éditeurs (réservé aux administrateurs) |
+
+Le mode d'emploi destiné aux éditeurs et administrateurs est dans [MANUEL_UTILISATION.md](MANUEL_UTILISATION.md).
 
 Les couleurs choisies sont injectées en variables CSS (`--color-primary`, `--color-accent`, …) dans
 `templates/base.html.twig` et pilotent tout le thème Tailwind (`assets/styles/app.css`) ; la couleur
@@ -71,6 +73,17 @@ php vendor/bin/phpunit
 Les fichiers `public/admin/admin.css` et `public/admin/settings.js` appartenaient à l'ancienne interface
 EasyAdmin et ne sont plus utilisés : ils peuvent être supprimés.
 
+## E-mails
+
+La décision sur une demande d'accréditation est envoyée au demandeur. Sur le serveur, définir :
+
+- `MAILER_DSN` : le serveur SMTP, par exemple `smtp://utilisateur:mot_de_passe@smtp.exemple.bj:587`.
+  La valeur par défaut `null://null` n'envoie rien ; l'administration le signale à l'éditeur.
+- `MAILER_FROM` (facultatif) : adresse d'expéditeur autorisée par ce serveur. Vide, c'est l'e-mail de contact
+  des paramètres du site.
+
+L'envoi est immédiat : aucun processus `messenger:consume` n'est nécessaire pour ces messages.
+
 ## Sécurité en production
 
 - Variables d'environnement du serveur (jamais dans Git) : `APP_ENV=prod`, `APP_SECRET` (aléatoire, 32 caractères
@@ -97,3 +110,8 @@ location ^~ /uploads/ {
 
 - Logo : `public/logo-mcm.png`, favicon : `public/favic-mcm.png`
 - Fichiers envoyés depuis l'admin : `public/uploads/` (non versionné)
+- Documents non publiés et fichiers retirés : `private_uploads/` (non versionné, hors de la racine web, accessible
+  en écriture par PHP). À sauvegarder et à conserver d'un déploiement à l'autre, comme `public/uploads/`.
+- Après la mise à jour qui introduit `private_uploads/`, ranger une fois les fichiers existants :
+  `php bin/console app:uploads:sync --dry-run` (vérifier la liste), puis sans `--dry-run`.
+  Vérifier que la commande vise bien la base du site : un fichier absent de la base est retiré du dossier public.

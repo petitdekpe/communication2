@@ -21,11 +21,7 @@ final class Navigation
                 ['label' => 'Programmes et projets', 'route' => 'app_projects', 'match' => ['app_project_show']],
             ]],
             ['label' => 'Actualités', 'route' => 'app_news', 'match' => ['app_news_show']],
-            ['label' => 'Médias et presse', 'key' => 'presse', 'children' => [
-                ['label' => 'Espace presse', 'route' => 'app_press'],
-                ['label' => "Demande d'accréditation", 'route' => 'app_accreditation'],
-                ['label' => 'Médiathèque', 'route' => 'app_mediatheque'],
-            ]],
+            ['label' => 'Médiathèque', 'route' => 'app_mediatheque'],
             ['label' => 'Textes et documents', 'route' => 'app_documents'],
         ];
     }

@@ -7,12 +7,14 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Page éditoriale (le ministère, la ministre, mentions légales...).
  */
 #[ORM\Entity(repositoryClass: PageRepository::class)]
+#[UniqueEntity(fields: ['slug'], message: 'Cette adresse est déjà utilisée.')]
 class Page
 {
     #[ORM\Id]

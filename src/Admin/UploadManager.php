@@ -10,7 +10,7 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 
 /**
  * Stores files sent from the admin in public/uploads/<folder>/ under a random name and keeps the entity in sync.
- * Replaced files are left on disk: the same file may be referenced by several records.
+ * Files that are replaced or removed are moved out of the public folder by UploadStorage.
  */
 final class UploadManager
 {

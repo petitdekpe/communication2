@@ -92,6 +92,7 @@
             </div>
         </section>
 
+        {% if is_granted('ROLE_ADMIN') %}
         <section class="adm-card">
             <h2 class="adm-kicker">Apparence du site</h2>
             <div class="adm-swatches">
@@ -99,5 +100,6 @@
             </div>
             <p><a class="adm-btn adm-btn-soft adm-btn-sm" href="{{ path('admin_resource_index', {resource: 'parametres'}) }}">{{ adm_icon('palette', 14) }} Modifier les couleurs</a></p>
         </section>
+        {% endif %}
     </div>
 {% endblock %}

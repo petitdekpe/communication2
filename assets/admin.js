@@ -251,7 +251,7 @@ function initPalette() {
         <div data-presets></div>
         <span class="adm-palette-label">Aperçu</span>
         <div class="adm-preview" aria-hidden="true">
-            <div class="adm-pv-top"><span>Espace presse</span><span>Agenda</span><b>FR</b></div>
+            <div class="adm-pv-top"><span>Agenda</span><b>FR</b></div>
             <div class="adm-pv-head"><img src="${logo}" alt=""><span>Le ministère</span><span>Actualités</span><span>Documents</span></div>
             <div class="adm-pv-body">
                 <div>

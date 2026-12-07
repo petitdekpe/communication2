@@ -1,0 +1,61 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block content %}
+    <div class="adm-pagehead">
+        <div>
+            <h1>Statistiques</h1>
+            <p class="adm-intro">Fréquentation du site public sur les {{ period }} derniers jours. Les robots et les membres de l'équipe connectés ne sont pas comptés.</p>
+        </div>
+        <div class="adm-actions">
+            {% for days_count in periods %}
+                <a class="adm-btn adm-btn-sm {{ days_count == period ? 'adm-btn-accent' : 'adm-btn-soft' }}" href="{{ path('admin_statistics', {jours: days_count}) }}" {% if days_count == period %}aria-current="page"{% endif %}>{{ days_count }} jours</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="adm-cards">
+        <div class="adm-stat">
+            <span class="adm-stat-label">Visiteurs</span>
+            <strong class="adm-stat-value">{{ visitors|number_format(0, ',', ' ') }}</strong>
+            <span class="adm-stat-hint">comptés une fois par jour</span>
+        </div>
+        <div class="adm-stat">
+            <span class="adm-stat-label">Pages vues</span>
+            <strong class="adm-stat-value">{{ views|number_format(0, ',', ' ') }}</strong>
+            <span class="adm-stat-hint">{{ visitors ? (views / visitors)|number_format(1, ',', ' ') : 0 }} par visiteur</span>
+        </div>
+        <div class="adm-stat">
+            <span class="adm-stat-label">Aujourd'hui</span>
+            <strong class="adm-stat-value">{{ today.visitors }}</strong>
+            <span class="adm-stat-hint">visiteurs, {{ today.views }} pages vues</span>
+        </div>
+    </div>
+
+    <section class="adm-card adm-chart">
+        <h2 class="adm-kicker">Visiteurs par jour</h2>
+        <div class="adm-bars" style="gap: {{ period > 30 ? 2 : 6 }}px" role="img" aria-label="Visiteurs par jour : {{ visitors }} au total">
+            {% for day in days %}
+                <div class="adm-bar{{ loop.last ? ' is-today' }}" title="{{ day.label }} : {{ day.visitors }} visiteurs, {{ day.views }} pages vues">
+                    <span style="height: {{ (day.visitors / max * 100)|round }}%"></span>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="adm-bars-axis"><span>{{ (days|first).label }}</span><span>Aujourd'hui</span></div>
+    </section>
+
+    <section class="adm-card" style="margin-top: 20px">
+        <h2 class="adm-kicker">Pages les plus visitées</h2>
+        <ol class="adm-ranklist">
+            {% for page in pages %}
+                <li>
+                    <a href="{{ app.request.baseUrl ~ page.path }}" target="_blank" rel="noopener">{{ page.path == '/' ? 'Page d\'accueil' : page.path }}</a>
+                    <span class="adm-muted">{{ page.views }} vue{{ page.views > 1 ? 's' }} · {{ page.visitors }} visiteur{{ page.visitors > 1 ? 's' }}</span>
+                </li>
+            {% else %}
+                <li class="adm-muted">Aucune visite enregistrée pour le moment.</li>
+            {% endfor %}
+        </ol>
+    </section>
+{% endblock %}

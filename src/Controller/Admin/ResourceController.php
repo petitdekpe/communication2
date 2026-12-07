@@ -12,6 +12,7 @@ use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -124,6 +125,12 @@ class ResourceController extends AbstractController
         }
 
         $record = $this->record($definition, $id);
+        if ($definition->deleteGuard && $reason = ($definition->deleteGuard)($record)) {
+            $this->addFlash('error', $reason);
+
+            return $this->redirectToRoute('admin_resource_index', ['resource' => $resource]);
+        }
+
         try {
             $this->entityManager->remove($record);
             $this->entityManager->flush();
@@ -200,6 +207,15 @@ class ResourceController extends AbstractController
         ]);
         $form->handleRequest($request);
 
+        if ($form->isSubmitted() && $form->isValid() && $definition->saveGuard && $refusal = ($definition->saveGuard)($record)) {
+            [$name, $reason] = $refusal;
+            $form->get($name)->addError(new FormError($reason));
+            // Drop the refused values: the record may be the signed-in user, kept in the session.
+            if ('edit' === $page) {
+                $this->entityManager->refresh($record);
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             foreach ($definition->formFields($page) as $field) {
                 if (!\in_array($field->type, ['image', 'file'], true)) {
@@ -209,15 +225,18 @@ class ResourceController extends AbstractController
                 $this->uploads->handle($record, $field, $form->get($field->name)->getData(), $remove);
             }
 
+            // Read before flushing: it is replaced by the new values afterwards.
+            $former = 'edit' === $page ? $this->entityManager->getUnitOfWork()->getOriginalEntityData($record) : [];
+
             if ('new' === $page) {
                 $this->entityManager->persist($record);
             }
             $this->entityManager->flush();
-            if ($definition->afterSave) {
-                ($definition->afterSave)($record, $page);
-            }
 
             $this->addFlash('success', $definition->singleton ? 'Paramètres enregistrés.' : ucfirst($definition->singular).('new' === $page ? ' créé(e).' : ' enregistré(e).'));
+            if ('edit' === $page && $definition->afterSave && $flash = ($definition->afterSave)($record, $former)) {
+                $this->addFlash(...$flash);
+            }
 
             return $definition->singleton
                 ? $this->redirectToRoute('admin_resource_edit', ['resource' => $definition->key, 'id' => $record->getId()])

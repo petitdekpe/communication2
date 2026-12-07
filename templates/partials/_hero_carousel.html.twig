@@ -12,7 +12,7 @@
 {% set slide = 'relative h-[calc(100svh-5rem)] max-h-[680px] min-h-[460px] w-full shrink-0 snap-center md:h-[calc(100svh-120px)]' %}
 
 <section class="relative bg-ink pt-20 md:pt-[120px]" data-controller="carousel" aria-roledescription="carrousel" aria-label="À la une"
-         data-action="mouseenter->carousel#stop mouseleave->carousel#start focusin->carousel#stop focusout->carousel#start touchstart->carousel#stop touchend->carousel#start">
+         data-action="focusin->carousel#focus focusout->carousel#start touchstart->carousel#stop touchend->carousel#start touchcancel->carousel#start">
     <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-carousel-target="track">
 
         {# Slide 1: identity of the site #}
@@ -58,7 +58,7 @@
                         <button type="button" class="carousel-dot" data-carousel-target="dot" data-action="carousel#goTo" data-carousel-index-param="{{ i }}" aria-label="Aller à la diapositive {{ i + 1 }}"></button>
                     {% endfor %}
                 </div>
-                <div class="pointer-events-auto flex items-center gap-2">
+                <div class="pointer-events-auto flex items-center gap-2 {{ assistant_enabled() ? 'mr-16 2xl:mr-0' }}">
                     <button type="button" class="{{ arrow }}" data-carousel-target="toggle" data-action="carousel#toggle" aria-label="Mettre en pause le défilement" aria-pressed="false">
                         <span data-state="pause">{{ icon('pause', 16) }}</span>
                         <span data-state="play" hidden>{{ icon('play', 16) }}</span>

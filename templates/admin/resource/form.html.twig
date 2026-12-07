@@ -17,7 +17,8 @@
                             {% if f.type == 'image' %}
                                 <img src="{{ upload(current, f.folder) }}" alt="" class="adm-current-img">
                             {% endif %}
-                            <a href="{{ upload(current, f.folder) }}" target="_blank" rel="noopener">{{ current }}</a>
+                            {# A document may be unpublished, hence not reachable at its public address. #}
+                            <a href="{{ f.folder == 'documents' ? path('admin_document_file', {name: current}) : upload(current, f.folder) }}" target="_blank" rel="noopener">{{ current }}</a>
                         </div>
                     {% endif %}
                 {% endif %}

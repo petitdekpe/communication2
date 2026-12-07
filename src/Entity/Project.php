@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: ProjectRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity(fields: ['slug'], message: 'Ce slug est déjà utilisé.')]
+#[UniqueEntity(fields: ['slug'], message: 'Cette adresse est déjà utilisée.')]
 class Project
 {
     #[ORM\Id]

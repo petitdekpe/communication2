@@ -21,10 +21,12 @@ use App\Entity\Project;
 use App\Entity\SiteSettings;
 use App\Entity\Structure;
 use App\Entity\User;
+use App\Service\AccreditationNotifier;
 use App\Service\SiteSettingsProvider;
 use App\Twig\Icons;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -43,6 +45,8 @@ final class ResourceRegistry
         private readonly UrlGeneratorInterface $urls,
         private readonly SiteSettingsProvider $settingsProvider,
         private readonly EntityManagerInterface $entityManager,
+        private readonly Security $security,
+        private readonly AccreditationNotifier $accreditationNotifier,
     ) {
     }
 
@@ -103,7 +107,7 @@ final class ResourceRegistry
                 ->sort(['publishedAt' => 'DESC'])
                 ->search(['title', 'description', 'type'])
                 ->views(['Tous' => null, 'Publiés' => $published, 'Brouillons' => $draft])
-                ->publicUrl(fn (Document $d) => $d->getFile() ? '/uploads/documents/'.$d->getFile() : null)
+                ->publicUrl(fn (Document $d) => $d->getFile() ? $this->urls->generate('admin_document_file', ['name' => $d->getFile()]) : null)
                 ->fields(
                     Field::text('title', 'Titre')->required(),
                     Field::choice('type', 'Type', Document::TYPES)->required()->filter()->span(6),
@@ -294,6 +298,10 @@ final class ResourceRegistry
                 ->search(['fullName', 'mediaOutlet', 'email', 'eventName'])
                 ->views(['Tous' => null, 'En attente' => ['status' => 'pending'], 'Acceptées' => ['status' => 'approved'], 'Refusées' => ['status' => 'rejected']])
                 ->noCreate()->detail()
+                ->help('Quand le statut passe à « Acceptée » ou « Refusée », un e-mail est envoyé au demandeur.')
+                ->afterSave(fn (AccreditationRequest $r, array $former) => ($former['status'] ?? null) !== $r->getStatus()
+                    ? $this->accreditationNotifier->notify($r)
+                    : null)
                 ->badge(fn () => $this->count(AccreditationRequest::class, ['status' => 'pending']))
                 ->fields(
                     Field::datetime('createdAt', 'Reçue le')->listOnly(),
@@ -325,13 +333,22 @@ final class ResourceRegistry
             ResourceDefinition::create('parametres', SiteSettings::class, 'paramètres', 'Apparence et paramètres')
                 ->icon('palette')->group('Configuration')
                 ->title('Apparence et paramètres du site')
+                ->role('ROLE_ADMIN')
                 ->singleton(fn () => $this->settingsProvider->getOrCreate())
                 ->fields(...$this->settingsFields()),
 
             ResourceDefinition::create('utilisateurs', User::class, 'utilisateur', 'Utilisateurs')
                 ->icon('users')->group('Configuration')
                 ->role('ROLE_ADMIN')
-                ->help('Les éditeurs gèrent les contenus ; seuls les administrateurs gèrent les comptes.')
+                ->help('Les éditeurs gèrent les contenus ; seuls les administrateurs gèrent les comptes, l\'apparence et les paramètres du site.')
+                ->guardDelete(fn (User $u) => match (true) {
+                    $u === $this->security->getUser() => 'Vous ne pouvez pas supprimer votre propre compte.',
+                    $this->isLastAdmin($u) => 'Suppression impossible : ce compte est le seul administrateur.',
+                    default => null,
+                })
+                ->guardSave(fn (User $u) => !\in_array('ROLE_ADMIN', $u->getRoles(), true) && $this->hasNoOtherAdmin($u)
+                    ? ['roles', 'Ce compte est le seul administrateur : il doit conserver ce rôle.']
+                    : null)
                 ->sort(['fullName' => 'ASC'])
                 ->search(['fullName', 'email'])
                 ->fields(
@@ -350,6 +367,22 @@ final class ResourceRegistry
         }
 
         return $resources;
+    }
+
+    private function isLastAdmin(User $user): bool
+    {
+        return \in_array('ROLE_ADMIN', $user->getRoles(), true) && $this->hasNoOtherAdmin($user);
+    }
+
+    private function hasNoOtherAdmin(User $user): bool
+    {
+        foreach ($this->entityManager->getRepository(User::class)->findAll() as $other) {
+            if ($other !== $user && \in_array('ROLE_ADMIN', $other->getRoles(), true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function numbered(string $key, string $listKey, string $singular, string $plural, string $icon, string $help): ResourceDefinition

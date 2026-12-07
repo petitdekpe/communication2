@@ -7,6 +7,12 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Uploaded files visitors must not reach: unpublished documents and retired files.
+    app.private_uploads_dir: '%kernel.project_dir%/private_uploads'
+
+when@test:
+    parameters:
+        app.private_uploads_dir: '%kernel.project_dir%/var/test_private_uploads'
 
 services:
     # default configuration for services in *this* file

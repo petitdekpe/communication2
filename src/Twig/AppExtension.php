@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Entity\SiteSettings;
+use App\Service\Assistant;
 use App\Service\Navigation;
 use App\Service\SiteSettingsProvider;
 use Symfony\Component\Asset\Packages;
@@ -18,6 +19,7 @@ class AppExtension extends AbstractExtension
         private readonly SiteSettingsProvider $settingsProvider,
         private readonly Packages $packages,
         private readonly Navigation $navigation,
+        private readonly Assistant $assistant,
         #[Autowire(service: 'html_sanitizer.sanitizer.inline')]
         private readonly HtmlSanitizerInterface $inlineSanitizer,
     ) {
@@ -32,6 +34,7 @@ class AppExtension extends AbstractExtension
             new TwigFunction('theme_css', $this->themeCss(...), ['is_safe' => ['html']]),
             new TwigFunction('main_menu', $this->navigation->mainMenu(...)),
             new TwigFunction('ministry_menu', $this->navigation->ministrySection(...)),
+            new TwigFunction('assistant_enabled', $this->assistant->isEnabled(...)),
         ];
     }
 

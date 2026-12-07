@@ -50,8 +50,12 @@ final class ResourceDefinition
     public ?\Closure $badge = null;
     /** @var \Closure(object): string|null label of a record (delete confirmation, titles) */
     public ?\Closure $recordLabel = null;
-    /** @var \Closure(object, string): void|null */
+    /** @var \Closure(object, array<string, mixed>): ?array{string, string}|null after an edit: gets the former values, may return a flash */
     public ?\Closure $afterSave = null;
+    /** @var \Closure(object): ?string|null reason why the record cannot be deleted */
+    public ?\Closure $deleteGuard = null;
+    /** @var \Closure(object): ?array{string, string}|null field and reason why the changes cannot be saved */
+    public ?\Closure $saveGuard = null;
     /** Extra buttons on the detail page: label => closure(record): url. */
     /** @var array<string, \Closure(object): string> */
     public array $detailLinks = [];
@@ -241,6 +245,20 @@ final class ResourceDefinition
     public function afterSave(\Closure $hook): self
     {
         $this->afterSave = $hook;
+
+        return $this;
+    }
+
+    public function guardDelete(\Closure $guard): self
+    {
+        $this->deleteGuard = $guard;
+
+        return $this;
+    }
+
+    public function guardSave(\Closure $guard): self
+    {
+        $this->saveGuard = $guard;
 
         return $this;
     }

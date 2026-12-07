@@ -11,6 +11,8 @@
         <meta property="og:type" content="{% block og_type %}website{% endblock %}">
         {% block og_image %}<meta property="og:image" content="{{ absolute_url(asset('logo-mcm.png')) }}">{% endblock %}
         <meta name="twitter:card" content="summary_large_image">
+        {# Hover prefetching would count pages the visitor never opened in the statistics. #}
+        <meta name="turbo-prefetch" content="false">
         <meta name="theme-color" content="{{ s.primaryColor }}">
         <link rel="icon" type="image/png" href="{{ asset('favic-mcm.png') }}">
         <link rel="apple-touch-icon" href="{{ asset('favic-mcm.png') }}">
@@ -47,5 +49,7 @@
         </main>
 
         {{ include('partials/_footer.html.twig') }}
+
+        {% if assistant_enabled() %}{{ include('partials/_assistant.html.twig') }}{% endif %}
     </body>
 </html>

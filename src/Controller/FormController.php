@@ -2,10 +2,8 @@
 
 namespace App\Controller;
 
-use App\Entity\AccreditationRequest;
 use App\Entity\ContactMessage;
 use App\Entity\NewsletterSubscriber;
-use App\Form\AccreditationType;
 use App\Form\ContactType;
 use App\Repository\NewsletterSubscriberRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -23,7 +21,6 @@ class FormController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RateLimiterFactory $contactFormLimiter,
-        private readonly RateLimiterFactory $accreditationFormLimiter,
         private readonly RateLimiterFactory $newsletterFormLimiter,
     ) {
     }
@@ -60,28 +57,6 @@ class FormController extends AbstractController
         }
 
         return $this->render('site/contact.html.twig', ['form' => $form]);
-    }
-
-    #[Route('/presse/accreditation', name: 'app_accreditation')]
-    public function accreditation(Request $request): Response
-    {
-        if ($request->isMethod('POST')) {
-            $this->throttle($this->accreditationFormLimiter, $request);
-        }
-
-        $accreditation = new AccreditationRequest();
-        $form = $this->createForm(AccreditationType::class, $accreditation);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->persist($accreditation);
-            $this->entityManager->flush();
-            $this->addFlash('success', "Votre demande d'accréditation a été enregistrée. Vous recevrez une réponse par e-mail.");
-
-            return $this->redirectToRoute('app_press');
-        }
-
-        return $this->render('site/accreditation.html.twig', ['form' => $form]);
     }
 
     #[Route('/newsletter', name: 'app_newsletter', methods: ['POST'])]
