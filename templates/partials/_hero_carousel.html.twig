@@ -25,12 +25,14 @@
                 <span class="kicker !text-accent">{{ s.siteName }}</span>
                 <h1 class="slide-title mb-4 max-w-3xl">{{ s.heroTitle|inline_html }}</h1>
                 {% if s.heroText|striptags|trim %}
-                    <div class="rich-text mb-6 hidden max-w-2xl text-15 text-on-ink/90 sm:block [&_a]:!text-on-ink [&_strong]:!text-on-ink">{{ (s.heroText ?? '')|sanitize_html }}</div>
+                    <div class="rich-text mb-5 hidden max-w-2xl text-14 text-on-ink/90 [&_p]:!text-14 sm:block [&_a]:!text-on-ink [&_strong]:!text-on-ink">{{ (s.heroText ?? '')|sanitize_html }}</div>
                 {% endif %}
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ path('app_news') }}" class="btn bg-accent text-on-accent hover:bg-card">Dernières actualités</a>
-                    <a href="{{ path('app_projects') }}" class="btn border border-on-ink/50 text-on-ink hover:bg-on-ink hover:text-ink">{{ icon('circle-play', 16) }} Découvrir les projets</a>
-                </div>
+                {% if s.heroShowButtons %}
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ path('app_news') }}" class="btn bg-accent text-on-accent hover:bg-card">Dernières actualités</a>
+                        <a href="{{ path('app_projects') }}" class="btn border border-on-ink/50 text-on-ink hover:bg-on-ink hover:text-ink">{{ icon('circle-play', 16) }} Découvrir les projets</a>
+                    </div>
+                {% endif %}
             </div>
         </div>
 
@@ -41,7 +43,7 @@
                 <div class="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-50% to-transparent to-80%"></div>
                 <div class="container-site relative z-10 flex h-full flex-col justify-end pb-24 md:pb-28">
                     <span class="kicker !text-accent">{{ loop.first and featured and article.id == featured.id ? 'À la une' : article.category }}</span>
-                    <h2 class="slide-title slide-title-article mb-5 max-w-3xl">{{ article.title }}</h2>
+                    <h2 class="slide-title mb-5 max-w-3xl">{{ article.title }}</h2>
                     <a href="{{ path('app_news_show', {slug: article.slug}) }}" class="group inline-flex items-center gap-2 self-start py-2 text-xs font-bold uppercase tracking-widest text-on-ink transition-colors hover:text-accent">
                         Lire l'article <span class="transition-transform group-hover:translate-x-1">{{ icon('arrow-right', 16) }}</span>
                     </a>

@@ -105,6 +105,10 @@ class SiteSettings
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $heroImage = null;
 
+    /** Show the « Dernières actualités » and « Découvrir les projets » buttons of the home banner. */
+    #[ORM\Column(options: ['default' => true])]
+    private ?bool $heroShowButtons = true;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $consultationTitle = "Participez au dialogue national sur l'évolution de la communication";
 
@@ -482,6 +486,18 @@ class SiteSettings
     public function setHeroImage(?string $heroImage): static
     {
         $this->heroImage = $heroImage;
+
+        return $this;
+    }
+
+    public function isHeroShowButtons(): ?bool
+    {
+        return $this->heroShowButtons;
+    }
+
+    public function setHeroShowButtons(?bool $heroShowButtons): static
+    {
+        $this->heroShowButtons = (bool) $heroShowButtons;
 
         return $this;
     }

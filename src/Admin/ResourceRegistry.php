@@ -420,7 +420,7 @@ final class ResourceRegistry
             $hex('borderColor', 'Bordures', 'Filets et contours des cartes.', 'Couleurs'),
 
             $size('fontScale', 'Taille générale du texte', '%', 80, 130, 5, 'Agrandit ou réduit tous les textes (menus, paragraphes, cartes, boutons).'),
-            $size('heroTitleSize', "Titre de la page d'accueil", 'px', 32, 96, 1, 'Grand titre du bandeau principal.'),
+            $size('heroTitleSize', "Titre de la page d'accueil", 'px', 32, 96, 1, 'Titres du carrousel de la page d\'accueil (bandeau principal et actualités), affichés à 70 % de cette valeur.'),
             $size('pageTitleSize', 'Titres des pages', 'px', 24, 72, 1, 'Titre principal des pages intérieures et des articles.'),
             $size('sectionTitleSize', 'Titres des sections', 'px', 20, 56, 1, 'Ex. « Actualités de l\'action publique », « Ressources pour les professionnels ».'),
 
@@ -434,6 +434,8 @@ final class ResourceRegistry
                 ->help('Retours à la ligne, gras, italique, liens et listes sont conservés.'),
             Field::image('heroImage', 'Image du bandeau', 'site')->step("Page d'accueil")
                 ->help("Facultatif : sans image, celle de l'actualité « À la une » est utilisée."),
+            Field::boolean('heroShowButtons', 'Afficher les boutons')->toggle()->step("Page d'accueil")
+                ->help('Boutons « Dernières actualités » et « Découvrir les projets » sous le texte du bandeau.'),
             Field::text('consultationTitle', 'Titre')->section('Bloc consultations publiques')->step("Page d'accueil")->help('Laisser vide pour masquer le bloc.'),
             Field::textarea('consultationText', 'Texte')->step("Page d'accueil"),
 
